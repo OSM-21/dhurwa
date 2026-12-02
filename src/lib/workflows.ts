@@ -14,15 +14,15 @@ export type Transition<S extends string> = {
 // ---------- العهد ----------
 export type CustodyStatus = "NEW" | "HR_APPROVED" | "DELIVERED" | "RETURNED" | "CLOSED" | "REJECTED";
 
-export const CUSTODY_TRANSITIONS = {
+export type CustodyAction = "approve" | "deliver" | "return" | "close" | "reject";
+
+export const CUSTODY_TRANSITIONS: Record<CustodyAction, Transition<CustodyStatus>> = {
   approve: { label: "اعتماد", from: ["NEW"], to: "HR_APPROVED", roles: ["HR", "ADMIN"], tone: "primary" },
   deliver: { label: "تسليم وتفعيل", from: ["HR_APPROVED"], to: "DELIVERED", roles: ["HR", "ADMIN"], tone: "primary" },
   return: { label: "تسجيل الإرجاع", from: ["DELIVERED"], to: "RETURNED", roles: ["HR", "ADMIN"], tone: "neutral" },
   close: { label: "إغلاق", from: ["RETURNED"], to: "CLOSED", roles: ["HR", "ADMIN"], tone: "neutral" },
   reject: { label: "رفض", from: ["NEW", "HR_APPROVED"], to: "REJECTED", roles: ["HR", "ADMIN"], requiresNote: true, tone: "danger" },
-} satisfies Record<string, Transition<CustodyStatus>>;
-
-export type CustodyAction = keyof typeof CUSTODY_TRANSITIONS;
+};
 
 // ---------- استثناءات الميزانية: مدير القسم ← المالية ← الإدارة ----------
 export type ExceptionStatus = "PENDING_MANAGER" | "PENDING_FINANCE" | "PENDING_ADMIN" | "APPROVED" | "REJECTED";
@@ -43,15 +43,15 @@ export type OpsStatus = "SENT_TO_BRANCH" | "BRANCH_RESPONDED" | "CLOSED";
 // ---------- طلبات التطوير ----------
 export type DevStatus = "DRAFT" | "PENDING_MANAGER" | "PENDING_TECH" | "READY" | "REJECTED";
 
-export const DEV_TRANSITIONS = {
+export type DevAction = "submit" | "managerApprove" | "techApprove" | "reject" | "backToDraft";
+
+export const DEV_TRANSITIONS: Record<DevAction, Transition<DevStatus>> = {
   submit: { label: "إرسال للاعتماد", from: ["DRAFT"], to: "PENDING_MANAGER", roles: ["DEPT_MANAGER", "ADMIN"], tone: "primary" },
   managerApprove: { label: "اعتماد مدير القسم", from: ["PENDING_MANAGER"], to: "PENDING_TECH", roles: ["DEPT_MANAGER"], tone: "primary" },
   techApprove: { label: "اعتماد مدير التقنية", from: ["PENDING_TECH"], to: "READY", roles: ["ADMIN"], tone: "primary" },
   reject: { label: "رفض", from: ["PENDING_MANAGER", "PENDING_TECH"], to: "REJECTED", roles: ["DEPT_MANAGER", "ADMIN"], requiresNote: true, tone: "danger" },
   backToDraft: { label: "إعادة للمسودة للتعديل", from: ["PENDING_MANAGER"], to: "DRAFT", roles: ["DEPT_MANAGER"], tone: "neutral" },
-} satisfies Record<string, Transition<DevStatus>>;
-
-export type DevAction = keyof typeof DEV_TRANSITIONS;
+};
 
 /** هل يمكن تنفيذ الانتقال؟ يرجع null إن كان مسموحاً، أو رسالة الخطأ */
 export function checkTransition<S extends string>(t: Transition<S>, current: S, role: Role): string | null {

@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // puppeteer يُحمّل وقت التشغيل فقط (لتوليد PDF)
+  serverExternalPackages: ["puppeteer-core"],
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
 };
 
 export default nextConfig;
