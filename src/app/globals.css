@@ -56,7 +56,16 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-
          placeholder:text-stone-400 hover:border-stone-300
          focus:border-brand-500 focus:ring-4 focus:ring-brand-100 disabled:bg-stone-100;
 }
-select.input { @apply pe-8; }
+/* قائمة منسدلة موحدة في كل المتصفحات (Safari يرسم شكله الخاص بدونها) */
+select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2366737a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 0.7rem center;
+  background-size: 16px;
+  padding-left: 2.25rem;
+}
 .label { @apply mb-1.5 block text-[13px] font-medium text-ink-3; }
 
 @utility btn {
