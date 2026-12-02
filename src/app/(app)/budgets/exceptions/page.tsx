@@ -73,7 +73,7 @@ export default async function ExceptionsPage() {
         {x.events.length > 0 && (
           <ul className="mt-3 space-y-1 text-xs text-stone-500">
             {x.events.map((e) => (
-              <li key={e.id}>• {EXCEPTION_STATUS[e.toStatus][0]} — {e.actor.name} ({dateTime(e.createdAt)}){e.note ? `: ${e.note}` : ""}</li>
+              <li key={e.id}>• {e.toStatus === "REJECTED" ? "رفض" : "اعتماد"}: {e.actor.name} ({dateTime(e.createdAt)}) ← {EXCEPTION_STATUS[e.toStatus][0]}{e.note ? ` — ${e.note}` : ""}</li>
             ))}
           </ul>
         )}

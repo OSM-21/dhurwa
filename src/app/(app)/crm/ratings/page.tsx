@@ -41,7 +41,7 @@ export default async function RatingsPage() {
 
   return (
     <>
-      <PageHeader title="تقييمات العملاء" subtitle={`تُربط بالتذكرة عن طريق رقم الطلب — المتوسط ${avg.toFixed(2)} من 5 (${rows.length} تقييم)`} />
+      <PageHeader title="تقييمات العملاء" subtitle={`تُربط بالتذكرة عن طريق رقم الطلب — المتوسط ${avg.toFixed(2)} من 5 — عدد التقييمات: ${rows.length}`} />
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <Card>
           {rows.length ? (

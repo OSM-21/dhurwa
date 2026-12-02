@@ -49,7 +49,7 @@ tr:first-child th { background:#0e7563; color:#fff; }
 </style></head><body>
 <div class="head">
   <div class="brand"><svg width="30" height="30" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#0e7563"/><path d="M7 25 L14 13 L18 19 L21 15 L27 25 Z" fill="#fff"/></svg>
-  <div>شركة ذروة السعود<small>Droua Alsaoud Company</small></div></div>
+  <div>شركة ذروة الصعود<small>Droua Alsaoud Company</small></div></div>
   <div class="meta">تاريخ الإصدار: ${today}<br/>منصة ذروة — مستندات «أوراق»</div>
 </div>
 ${templateToHtml(filledBody)}

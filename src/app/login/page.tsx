@@ -17,7 +17,7 @@ export default async function LoginPage() {
             العهد، الميزانيات، خدمة العملاء، الأصناف والمستندات، وطلبات التطوير — بصلاحيات واضحة لكل دور.
           </p>
         </div>
-        <p className="text-sm text-brand-100/60">شركة ذروة السعود — droua.com</p>
+        <p className="text-sm text-brand-100/60">شركة ذروة الصعود — droua.com</p>
       </div>
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-md">

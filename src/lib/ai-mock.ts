@@ -39,7 +39,7 @@ export function generatePlanMock(title: string, idea: string): DevPlan {
     "اختبار السيناريوهات الرئيسية وحالات الخطأ ثم النشر",
   ];
   return {
-    goal: `${title}: ${idea.replace(/^نحتاج\s*/, "").replace(/\.$/, "")} — بهدف تقليل العمل اليدوي وتحسين المتابعة.`,
+    goal: `${idea.replace(/^(نحتاج|نبي|نريد)\s*/, "").replace(/\.$/, "")}، بهدف تقليل العمل اليدوي وتحسين المتابعة.`,
     steps,
     screens: screens.length ? screens : ["شاشة جديدة خاصة بالميزة"],
   };

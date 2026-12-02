@@ -21,7 +21,7 @@ export default async function CrmDashboard() {
         <Stat label="عدد الشكاوى" value={num(d.tickets.total)} hint={`${num(d.tickets.thisMonth)} هذا الشهر`} />
         <Stat label="مفتوحة الآن" value={num(d.tickets.open)} tone="amber" hint={`${num(d.pendingOps)} إجراء تشغيلي غير مغلق`} />
         <Stat label="تعويضات هذا الشهر" value={money(d.compMonth)} tone="red" />
-        <Stat label="متوسط التقييم" value={`${d.avgRating.toFixed(2)} من 5`} tone="gray" hint={`${num(d.ratingsCount)} تقييم`} />
+        <Stat label="متوسط التقييم" value={`${d.avgRating.toFixed(2)} من 5`} tone="gray" hint={`عدد التقييمات: ${num(d.ratingsCount)}`} />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="التعويضات حسب الفرع">
