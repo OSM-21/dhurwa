@@ -61,7 +61,7 @@ with sync_playwright() as p:
     card = a.locator("div.rounded-xl:has-text('خادم إضافي اختبار')").first
     card.locator("button:has-text('اعتماد')").click(); a.wait_for_timeout(1500); a.goto(BASE+"/budgets/1")
     check("الاعتماد النهائي يسجل المصروف تلقائياً", "(استثناء)" in a.inner_text("main"))
-    h.goto(BASE+"/budgets"); check("HR لا تدخل الميزانيات (404)", "404" in h.inner_text("body"))
+    r = h.goto(BASE+"/budgets"); check("HR لا تدخل الميزانيات (404)", r.status == 404)
 
     # ===== 3) خدمة العملاء =====
     o = login("ops@droua.test"); o.goto(BASE+"/crm")
@@ -97,7 +97,7 @@ with sync_playwright() as p:
     a.goto(f"{BASE}/dev-requests/{did}"); a.click("button:has-text('اعتماد مدير التقنية')"); a.wait_for_timeout(1500); a.reload()
     check("اعتمادان ← جاهز للتطوير", "جاهز للتطوير" in a.locator("main span.rounded-full").first.inner_text() or "جاهز للتطوير" in a.inner_text("main"))
     r = mk.goto(f"{BASE}/dev-requests/{did}"); check("قسم آخر لا يرى طلب التطوير (404)", r.status == 404)
-    r = o.goto(BASE+"/dev-requests"); check("العمليات لا تدخل طلبات التطوير (404)", "404" in o.inner_text("body"))
+    r = o.goto(BASE+"/dev-requests"); check("العمليات لا تدخل طلبات التطوير (404)", r.status == 404)
     b.close()
 print(f"\n{len(ok)} نجح، {len(bad)} فشل"); 
 if bad: print("الفاشل:", bad)
