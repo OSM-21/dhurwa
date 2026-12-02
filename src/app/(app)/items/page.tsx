@@ -1,0 +1,122 @@
+import Link from "next/link";
+import { and, asc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { db, schema as s } from "@/db";
+import { pageGuard } from "@/lib/guard";
+import { itemScope } from "@/lib/rbac";
+import { money } from "@/lib/format";
+import { Badge, Card, Empty, Field, PageHeader } from "@/components/ui";
+import { ActionForm, SubmitButton } from "@/components/forms";
+import { createItem, updateItemAccess } from "./actions";
+
+export const metadata = { title: "الأصناف الموحدة" };
+
+export default async function ItemsPage({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string; edit?: string }> }) {
+  const user = await pageGuard("items");
+  const sp = await searchParams;
+  const isAdmin = user.role === "ADMIN";
+  const where: (SQL | undefined)[] = [itemScope(user)];
+  if (sp.q) where.push(or(ilike(s.items.name, `%${sp.q}%`), ilike(s.items.sku, `%${sp.q}%`)));
+  if (sp.cat) where.push(eq(s.items.category, sp.cat));
+
+  const items = await db.query.items.findMany({
+    where: and(...where),
+    with: { departments: { with: { department: true } } },
+    orderBy: asc(s.items.sku),
+  });
+  const categories = (await db.selectDistinct({ c: s.items.category }).from(s.items).where(itemScope(user)).orderBy(s.items.category)).map((r) => r.c);
+  const departments = isAdmin ? await db.query.departments.findMany({ orderBy: asc(s.departments.name) }) : [];
+  const editing = isAdmin && sp.edit ? items.find((i) => i.id === Number(sp.edit)) : undefined;
+
+  return (
+    <>
+      <PageHeader
+        title="الأصناف الموحدة"
+        subtitle={isAdmin ? "كتالوج واحد للشركة كلها — حدد لكل صنف الأقسام التي تراه" : `الأصناف المتاحة لقسم ${user.departmentName ?? "—"}`}
+      />
+      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+        <Card>
+          <form className="mb-4 grid gap-2 sm:grid-cols-[1fr_200px_auto]">
+            <input name="q" defaultValue={sp.q} placeholder="ابحث بالاسم أو الرمز" className="input" />
+            <select name="cat" defaultValue={sp.cat ?? ""} className="input">
+              <option value="">كل التصنيفات</option>
+              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <button className="btn-primary">بحث</button>
+          </form>
+          {items.length ? (
+            <div className="table-wrap">
+              <table className="tbl">
+                <thead><tr><th>الرمز</th><th>الصنف</th><th>التصنيف</th><th>الوحدة</th><th>السعر</th>{isAdmin && <th>الأقسام التي تراه</th>}</tr></thead>
+                <tbody>
+                  {items.map((i) => (
+                    <tr key={i.id}>
+                      <td className="tabular whitespace-nowrap" dir="ltr">{i.sku}</td>
+                      <td className="font-medium">{i.name}</td>
+                      <td>{i.category}</td>
+                      <td className="whitespace-nowrap">{i.unit}</td>
+                      <td className="tabular whitespace-nowrap">{money(i.price)}</td>
+                      {isAdmin && (
+                        <td>
+                          <div className="flex flex-wrap gap-1">
+                            {i.departments.map((d) => <Badge key={d.departmentId} tone="teal">{d.department.name}</Badge>)}
+                          </div>
+                          <Link href={`/items?edit=${i.id}`} className="link text-xs">تعديل الصلاحيات</Link>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : <Empty>{user.departmentId || isAdmin ? "لا توجد أصناف مطابقة" : "لا توجد أصناف متاحة لك"}</Empty>}
+        </Card>
+
+        {isAdmin && (
+          <div className="space-y-6">
+            {editing && (
+              <Card title={`أقسام الصنف: ${editing.name}`} actions={<Link href="/items" className="text-sm text-stone-500">إغلاق</Link>}>
+                <ActionForm action={updateItemAccess} resetOnSuccess={false}>
+                  <input type="hidden" name="itemId" value={editing.id} />
+                  <DeptChecks departments={departments} checked={editing.departments.map((d) => d.departmentId)} />
+                  <SubmitButton>حفظ</SubmitButton>
+                </ActionForm>
+              </Card>
+            )}
+            <Card title="صنف جديد">
+              <ActionForm action={createItem}>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="الرمز"><input name="sku" required placeholder="IT-004" dir="ltr" className="input text-left" /></Field>
+                  <Field label="الوحدة"><input name="unit" required className="input" /></Field>
+                </div>
+                <Field label="اسم الصنف"><input name="name" required className="input" /></Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="التصنيف"><input name="category" required list="cats" className="input" /></Field>
+                  <Field label="السعر"><input name="price" type="number" step="0.01" min="0" required className="input" /></Field>
+                </div>
+                <datalist id="cats">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+                <div>
+                  <span className="label">الأقسام التي تراه</span>
+                  <DeptChecks departments={departments} checked={[]} />
+                </div>
+                <SubmitButton>إضافة</SubmitButton>
+              </ActionForm>
+            </Card>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function DeptChecks({ departments, checked }: { departments: { id: number; name: string }[]; checked: number[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {departments.map((d) => (
+        <label key={d.id} className="flex items-center gap-2 rounded-md border border-stone-200 px-2 py-1.5 text-sm">
+          <input type="checkbox" name="departments" value={d.id} defaultChecked={checked.includes(d.id)} className="accent-brand-600" />
+          {d.name}
+        </label>
+      ))}
+    </div>
+  );
+}
