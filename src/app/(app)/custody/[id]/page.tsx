@@ -96,7 +96,7 @@ export default async function CustodyDetail({ params }: { params: Promise<{ id: 
             {canUpload && (
               <ActionForm action={uploadCustodyAttachment} className="mt-4 flex flex-wrap items-center gap-2">
                 <input type="hidden" name="id" value={c.id} />
-                <input type="file" name="file" accept="image/*,application/pdf" required className="text-sm" />
+                <input type="file" name="file" accept="image/*,application/pdf" required className="text-sm file:me-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-brand-700" />
                 <SubmitButton className="btn-ghost">رفع</SubmitButton>
               </ActionForm>
             )}

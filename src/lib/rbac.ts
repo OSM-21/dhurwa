@@ -1,8 +1,8 @@
 // الصلاحيات — تُطبّق في الخادم فقط.
 // 1) assertModule / assertRole: هل يحق للدور تنفيذ العملية؟
 // 2) دوال *Scope: شرط WHERE يقيّد البيانات بقسم/فرع المستخدم، فلا تُقرأ بيانات خارج نطاقه حتى لو غيّر الرابط.
-import { and, eq, sql, type SQL } from "drizzle-orm";
-import { schema } from "@/db";
+import { eq, inArray, sql, type SQL } from "drizzle-orm";
+import { db, schema } from "@/db";
 import type { SessionUser } from "./auth";
 
 export type Role = (typeof schema.roleEnum.enumValues)[number];
@@ -100,10 +100,11 @@ export function ratingScope(user: SessionUser): SQL | undefined {
 export function itemScope(user: SessionUser): SQL | undefined {
   if (user.role === "ADMIN") return undefined;
   if (!user.departmentId) return NONE;
-  return sql`exists (select 1 from ${schema.itemDepartments} where ${and(
-    eq(schema.itemDepartments.itemId, schema.items.id),
-    eq(schema.itemDepartments.departmentId, user.departmentId),
-  )})`;
+  // IN (subquery): الأصناف المربوطة بقسم المستخدم في جدول الربط
+  return inArray(
+    schema.items.id,
+    db.select({ id: schema.itemDepartments.itemId }).from(schema.itemDepartments).where(eq(schema.itemDepartments.departmentId, user.departmentId)),
+  );
 }
 
 /** طلبات التطوير: مدير القسم يرى طلبات قسمه، مدير النظام (مدير التقنية) يرى الكل */

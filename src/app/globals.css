@@ -34,7 +34,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
 .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
 .btn-ghost { @apply btn border border-stone-300 bg-white text-stone-700 hover:bg-stone-50; }
-.card { @apply rounded-xl border border-stone-200 bg-white shadow-sm; }
+.card { @apply min-w-0 rounded-xl border border-stone-200 bg-white shadow-sm; }
 .table-wrap { @apply overflow-x-auto; }
 .tbl { @apply w-full text-sm; }
 .tbl th { @apply border-b border-stone-200 bg-stone-50 px-3 py-2 text-start font-medium text-stone-600 whitespace-nowrap; }
