@@ -24,7 +24,8 @@ export default async function DevRequestsPage() {
         subtitle="اكتب فكرة أو مشكلة ← تتحول لخطة منظمة ← اعتماد مدير القسم ← اعتماد مدير التقنية ← جاهز للتطوير"
         actions={<Badge tone={ai ? "green" : "amber"}>{ai ? "متصل بـ Claude API" : "وضع المحاكاة (لا يوجد مفتاح API)"}</Badge>}
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
+      {/* العمود الجانبي يُحجز فقط إذا كان للمستخدم نموذج فيه */}
+      <div className={`grid gap-6 ${hasRole(user, "DEPT_MANAGER", "ADMIN") ? "xl:grid-cols-[minmax(0,1fr)_400px]" : ""}`}>
         <Card>
           {rows.length ? (
             <ul className="divide-y divide-line">

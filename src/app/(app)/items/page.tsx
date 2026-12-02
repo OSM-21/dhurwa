@@ -33,7 +33,8 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
         title="الأصناف الموحدة"
         subtitle={isAdmin ? "كتالوج واحد للشركة كلها — حدد لكل صنف الأقسام التي تراه" : `الأصناف المتاحة لقسم ${user.departmentName ?? "—"}`}
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      {/* العمود الجانبي يُحجز فقط إذا كان للمستخدم نموذج فيه */}
+      <div className={`grid gap-6 ${isAdmin ? "xl:grid-cols-[minmax(0,1fr)_340px]" : ""}`}>
         <Card>
           <form className="mb-4 grid gap-2 sm:grid-cols-[1fr_200px_auto]">
             <input name="q" defaultValue={sp.q} placeholder="ابحث بالاسم أو الرمز" className="input" />

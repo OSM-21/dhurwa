@@ -23,7 +23,7 @@ with sync_playwright() as p:
 
     # ===== 1) العهد =====
     m = login("it.manager@droua.test")
-    m.goto(BASE+"/custody"); m.select_option("select[name=employeeId]", index=1)
+    m.goto(BASE+"/custody"); m.click("button:has-text('طلب عهدة')"); m.select_option("select[name=employeeId]", index=1)
     m.fill("input[name=type]", "تابلت"); m.fill("textarea[name=description]", "iPad Air للاختبار"); m.fill("input[name=value]", "2500")
     m.click("text=إرسال الطلب"); check("مدير القسم ينشئ عهدة", "تم إنشاء" in msg(m, "تم إنشاء"))
     m.goto(BASE+"/custody"); cid = m.locator("table tbody tr td a").first.inner_text()
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     r = h.goto(BASE+"/budgets"); check("HR لا تدخل الميزانيات (404)", r.status == 404)
 
     # ===== 3) خدمة العملاء =====
-    o = login("ops@droua.test"); o.goto(BASE+"/crm")
+    o = login("ops@droua.test"); o.goto(BASE+"/crm"); o.click("button:has-text('تذكرة جديدة')")
     o.fill("input[name=customerName]", "عميل اختبار"); o.fill("input[name=phone]", "0500000001"); sel(o.locator("select[name=branchId]"), "العليا")
     o.fill("input[name=orderNumber]", "ORD-10500"); o.select_option("form:has(textarea[name=description]) select[name=type]", "QUALITY"); o.fill("textarea[name=description]", "اختبار شامل للتذكرة")
     o.click("text=إنشاء التذكرة"); t = msg(o, "تم إنشاء التذكرة"); check("العمليات تنشئ تذكرة", "تم إنشاء" in t)

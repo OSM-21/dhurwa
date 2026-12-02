@@ -24,7 +24,8 @@ export default async function PlansPage() {
   return (
     <>
       <PageHeader title={`طلبات ميزانية ${next}`} subtitle="كل قسم يقدّم طلب ميزانيته للسنة القادمة، واعتماد المالية ينشئ الميزانية وبنودها تلقائياً" />
-      <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
+      {/* العمود الجانبي يُحجز فقط إذا كان للمستخدم نموذج فيه */}
+      <div className={`grid gap-6 ${user.role === "DEPT_MANAGER" ? "xl:grid-cols-[minmax(0,1fr)_420px]" : ""}`}>
         <Card title="الطلبات">
           {plans.length ? (
             <div className="space-y-3">

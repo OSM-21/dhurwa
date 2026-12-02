@@ -18,7 +18,8 @@ export default async function DocumentsPage() {
   return (
     <>
       <PageHeader title="مستندات «أوراق»" subtitle="قوالب بمتغيرات تُعبّأ وتُطبع PDF بالعربي (RTL، خط عربي، حدود A4)" />
-      <div className="grid gap-6 xl:grid-cols-[1fr_460px]">
+      {/* العمود الجانبي يُحجز فقط إذا كان للمستخدم نموذج فيه */}
+      <div className={`grid gap-6 ${canEdit ? "xl:grid-cols-[minmax(0,1fr)_460px]" : ""}`}>
         <div className="grid gap-4 sm:grid-cols-2">
           {templates.length ? templates.map((t) => {
             const vars = extractVariables(t.body);

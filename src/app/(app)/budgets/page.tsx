@@ -56,7 +56,8 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
         <Stat label="المتبقي" value={money(tot.approved - tot.used)} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
+      {/* العمود الجانبي يُحجز فقط إذا كان للمستخدم نموذج فيه */}
+      <div className={`grid gap-6 ${isFin ? "xl:grid-cols-[minmax(0,1fr)_320px]" : ""}`}>
         <Card>
           {rows.length ? (
             <div className="table-wrap">

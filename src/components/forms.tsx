@@ -33,6 +33,7 @@ export function ActionForm({
   useEffect(() => {
     if (state?.ok) {
       if (resetOnSuccess) ref.current?.reset();
+      window.dispatchEvent(new Event("action:success"));
       onSuccess?.();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

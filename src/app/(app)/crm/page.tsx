@@ -7,6 +7,7 @@ import { TICKET_STATUS, TICKET_TYPE } from "@/lib/labels";
 import { date, money } from "@/lib/format";
 import { Badge, Card, Empty, Field, PageHeader, StatusBadge } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/forms";
+import { SlideOver } from "@/components/slide-over";
 import { createTicket } from "./actions";
 
 export const metadata = { title: "تذاكر خدمة العملاء" };
@@ -49,44 +50,140 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
 
   return (
     <>
-      <PageHeader title="تذاكر الشكاوى" subtitle={user.role === "BRANCH_MANAGER" ? `تذاكر ${user.branchName}` : "كل شكاوى العملاء مع التعويضات والتقييمات"} />
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      <PageHeader
+        title="تذاكر الشكاوى"
+        subtitle={user.role === "BRANCH_MANAGER" ? `تذاكر ${user.branchName}` : "كل شكاوى العملاء مع التعويضات والتقييمات"}
+        actions={
+          isOps && (
+            <SlideOver label="تذكرة جديدة" title="تذكرة شكوى جديدة" description="أي تقييم سابق بنفس رقم الطلب يُربط بها تلقائياً">
+              <ActionForm action={createTicket}>
+                <Field label="اسم العميل">
+                  <input name="customerName" required className="input" />
+                </Field>
+                <Field label="الجوال">
+                  <input name="phone" required placeholder="05xxxxxxxx" dir="ltr" className="input text-left" />
+                </Field>
+                <Field label="الفرع">
+                  <select name="branchId" required className="input" defaultValue="">
+                    <option value="" disabled>
+                      اختر...
+                    </option>
+                    {branches.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name} — {b.city}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="رقم الطلب">
+                  <input name="orderNumber" required placeholder="ORD-12345" dir="ltr" className="input text-left" />
+                </Field>
+                <Field label="نوع الشكوى">
+                  <select name="type" required className="input" defaultValue="">
+                    <option value="" disabled>
+                      اختر...
+                    </option>
+                    {Object.entries(TICKET_TYPE).map(([k, l]) => (
+                      <option key={k} value={k}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="التفاصيل">
+                  <textarea name="description" required rows={3} className="input" />
+                </Field>
+                <SubmitButton>إنشاء التذكرة</SubmitButton>
+              </ActionForm>
+            </SlideOver>
+          )
+        }
+      />
+      <div>
         <Card>
           <form className="mb-4 grid gap-2 sm:grid-cols-5">
             <input name="q" defaultValue={sp.q} placeholder="رقم الطلب أو نص..." className="input" dir="auto" />
             <select name="status" defaultValue={sp.status ?? ""} className="input">
               <option value="">كل الحالات</option>
-              {Object.entries(TICKET_STATUS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
+              {Object.entries(TICKET_STATUS).map(([k, [l]]) => (
+                <option key={k} value={k}>
+                  {l}
+                </option>
+              ))}
             </select>
             {isOps && (
               <select name="branch" defaultValue={sp.branch ?? ""} className="input">
                 <option value="">كل الفروع</option>
-                {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
               </select>
             )}
             <select name="type" defaultValue={sp.type ?? ""} className="input">
               <option value="">كل الأنواع</option>
-              {Object.entries(TICKET_TYPE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              {Object.entries(TICKET_TYPE).map(([k, l]) => (
+                <option key={k} value={k}>
+                  {l}
+                </option>
+              ))}
             </select>
-            <div className="flex gap-2"><button className="btn-primary flex-1">تصفية</button><Link href="/crm" className="btn-ghost">مسح</Link></div>
+            <div className="flex gap-2">
+              <button className="btn-primary flex-1">تصفية</button>
+              <Link href="/crm" className="btn-ghost">
+                مسح
+              </Link>
+            </div>
           </form>
-          {sp.needsAction && <div className="mb-3"><Badge tone="amber">تذاكر مغلقة فيها تعويض ولم يُرفع لها إجراء تشغيلي</Badge></div>}
+          {sp.needsAction && (
+            <div className="mb-3">
+              <Badge tone="amber">تذاكر مغلقة فيها تعويض ولم يُرفع لها إجراء تشغيلي</Badge>
+            </div>
+          )}
           {rows.length ? (
             <div className="table-wrap">
               <table className="tbl">
-                <thead><tr><th>#</th><th>العميل / الطلب</th><th>الفرع</th><th>النوع</th><th>التعويض</th><th>التقييم</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>العميل / الطلب</th>
+                    <th>الفرع</th>
+                    <th>النوع</th>
+                    <th>التعويض</th>
+                    <th>التقييم</th>
+                    <th>الحالة</th>
+                    <th>التاريخ</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {rows.map(({ t, customer, branch, comp, rating, ops }) => (
                     <tr key={t.id}>
-                      <td><Link href={`/crm/${t.id}`} className="link tabular">{t.id}</Link></td>
                       <td>
-                        <Link href={`/crm/${t.id}`} className="font-medium hover:text-brand-700">{customer}</Link>
-                        <div className="tabular text-xs text-muted" dir="ltr">{t.orderNumber}</div>
+                        <Link href={`/crm/${t.id}`} className="link tabular">
+                          {t.id}
+                        </Link>
+                      </td>
+                      <td>
+                        <Link href={`/crm/${t.id}`} className="font-medium hover:text-brand-700">
+                          {customer}
+                        </Link>
+                        <div className="tabular text-xs text-muted" dir="ltr">
+                          {t.orderNumber}
+                        </div>
                       </td>
                       <td className="whitespace-nowrap">{branch}</td>
                       <td className="whitespace-nowrap">{TICKET_TYPE[t.type]}</td>
                       <td className="tabular whitespace-nowrap">{Number(comp) ? money(comp) : "—"}</td>
-                      <td className="whitespace-nowrap">{rating ? <span className="tabular text-dawn-600">★ <span className="text-ink">{rating}</span></span> : "—"}</td>
+                      <td className="whitespace-nowrap">
+                        {rating ? (
+                          <span className="tabular text-dawn-600">
+                            ★ <span className="text-ink">{rating}</span>
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                       <td>
                         <StatusBadge map={TICKET_STATUS} value={t.status} />
                         {ops && <div className="mt-1 text-xs text-violet-700">إجراء تشغيلي</div>}
@@ -97,32 +194,10 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
                 </tbody>
               </table>
             </div>
-          ) : <Empty>لا توجد تذاكر</Empty>}
+          ) : (
+            <Empty>لا توجد تذاكر</Empty>
+          )}
         </Card>
-
-        {isOps && (
-          <Card variant="side" title="تذكرة شكوى جديدة" className="h-fit">
-            <ActionForm action={createTicket}>
-              <Field label="اسم العميل"><input name="customerName" required className="input" /></Field>
-              <Field label="الجوال"><input name="phone" required placeholder="05xxxxxxxx" dir="ltr" className="input text-left" /></Field>
-              <Field label="الفرع">
-                <select name="branchId" required className="input" defaultValue="">
-                  <option value="" disabled>اختر...</option>
-                  {branches.map((b) => <option key={b.id} value={b.id}>{b.name} — {b.city}</option>)}
-                </select>
-              </Field>
-              <Field label="رقم الطلب"><input name="orderNumber" required placeholder="ORD-12345" dir="ltr" className="input text-left" /></Field>
-              <Field label="نوع الشكوى">
-                <select name="type" required className="input" defaultValue="">
-                  <option value="" disabled>اختر...</option>
-                  {Object.entries(TICKET_TYPE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-                </select>
-              </Field>
-              <Field label="التفاصيل"><textarea name="description" required rows={3} className="input" /></Field>
-              <SubmitButton>إنشاء التذكرة</SubmitButton>
-            </ActionForm>
-          </Card>
-        )}
       </div>
     </>
   );
