@@ -16,7 +16,9 @@ with sync_playwright() as p:
         v = loc.locator("option", has_text=text).first.get_attribute("value"); loc.select_option(v)
     def msg(pg, want=None):  # آخر رسالة نجاح/خطأ — ينتظر ظهور النص المتوقع
         if want:
-            try: pg.get_by_text(want).first.wait_for(timeout=15000)
+            try:
+                el = pg.get_by_text(want).first; el.wait_for(timeout=15000)
+                return el.inner_text()  # نص الرسالة فور ظهورها (قد تُغلق اللوحة بعدها تلقائياً)
             except Exception: pass
         pg.wait_for_timeout(800)
         return pg.locator(".bg-emerald-50, .bg-red-50, .text-red-600").last.inner_text() if pg.locator(".bg-emerald-50, .bg-red-50, .text-red-600").count() else ""
@@ -81,7 +83,7 @@ with sync_playwright() as p:
     o.goto(BASE+"/crm/compensations"); check("التعويضات الشهرية تعرض الإجمالي", "ر.س" in o.inner_text("main"))
 
     # ===== 4) الأصناف والمستندات =====
-    a.goto(BASE+"/items"); a.fill("input[name=sku]", "MK-399"); a.fill("input[name=unit]", "قطعة"); a.fill("input[name=name]", "لوحة اختبار تسويقية")
+    a.goto(BASE+"/items"); a.click("button:has-text('صنف جديد')"); a.fill("input[name=sku]", "MK-399"); a.fill("input[name=unit]", "قطعة"); a.fill("input[name=name]", "لوحة اختبار تسويقية")
     a.fill("input[name=category]", "مطبوعات"); a.fill("input[name=price]", "99"); a.check("label:has-text('التسويق') input"); a.click("text=إضافة"); check("مدير النظام يضيف صنفاً لقسم", "تمت إضافة" in msg(a, "تمت إضافة"))
     mk.goto(BASE+"/items"); t1 = mk.inner_text("main"); m.goto(BASE+"/items"); t2 = m.inner_text("main")
     check("التسويق يرى الصنف وتقنية المعلومات لا تراه", "لوحة اختبار تسويقية" in t1 and "لوحة اختبار تسويقية" not in t2 and "دجاج" not in t1)
@@ -98,6 +100,17 @@ with sync_playwright() as p:
     check("اعتمادان ← جاهز للتطوير", "جاهز للتطوير" in a.locator("main span.rounded-full").first.inner_text() or "جاهز للتطوير" in a.inner_text("main"))
     r = mk.goto(f"{BASE}/dev-requests/{did}"); check("قسم آخر لا يرى طلب التطوير (404)", r.status == 404)
     r = o.goto(BASE+"/dev-requests"); check("العمليات لا تدخل طلبات التطوير (404)", r.status == 404)
+
+    # ===== إصلاحات التدقيق =====
+    m.goto(BASE+"/budgets/1"); form = m.locator("main form:has(button:text-is('تسجيل'))")
+    form.locator("input[name=amount]").fill("10.005"); form.locator("input[name=description]").fill("كسور")
+    form.locator("button:text-is('تسجيل')").click()
+    # المتصفح نفسه يمنع 3 خانات (step=0.01)، والخادم يرفضها أيضاً لو تجاوزها أحد
+    check("رفض مبلغ بأكثر من خانتين عشريتين", form.evaluate("f => !f.checkValidity()") or "خانتين" in msg(m, "خانتين"))
+    h.goto(BASE+"/notifications"); n0 = h.locator("a[href^='/notifications/open/'].font-medium").count()
+    h.locator("a[href^='/notifications/open/'].font-medium").first.click(); h.wait_for_load_state("networkidle"); h.goto(BASE+"/notifications")
+    check("فتح الإشعار يعلّمه مقروءاً", n0 > 0 and h.locator("a[href^='/notifications/open/'].font-medium").count() == n0 - 1)
+    o.goto(f"{BASE}/crm/{tid}"); check("لا زر إعادة فتح لتذكرة عليها إجراء تشغيلي", o.locator("button:has-text('إعادة فتح')").count() == 0)
     b.close()
 print(f"\n{len(ok)} نجح، {len(bad)} فشل"); 
 if bad: print("الفاشل:", bad)

@@ -41,9 +41,9 @@ export function ActionForm({
   return (
     <form ref={ref} action={formAction} className={className}>
       {children}
-      {state?.error && <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">{state.error}</div>}
+      {state?.error && <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">{state.error}</div>}
       {state?.ok && state.message && (
-        <div className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-200">{state.message}</div>
+        <div role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-200">{state.message}</div>
       )}
     </form>
   );
@@ -97,7 +97,7 @@ export function ActionButton({
           </button>
         )}
       </div>
-      {state?.error && <span className="text-xs text-red-600">{state.error}</span>}
+      {state?.error && <span role="alert" className="text-xs text-red-600">{state.error}</span>}
     </form>
   );
 }

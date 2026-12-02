@@ -93,3 +93,6 @@ select.input {
 
 /* شريط تمرير هادئ */
 .scroll-quiet { scrollbar-width: thin; scrollbar-color: var(--color-ink-3) transparent; }
+
+/* أعمدة ثانوية تُخفى على الجوال حتى يتسع الجدول بلا تمرير أفقي */
+@media (max-width: 767px) { .tbl .opt { display: none; } }

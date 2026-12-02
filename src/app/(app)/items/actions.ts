@@ -12,7 +12,7 @@ const ItemSchema = z.object({
   name: z.string().trim().min(2, "اسم الصنف مطلوب"),
   category: z.string().trim().min(2, "التصنيف مطلوب"),
   unit: z.string().trim().min(1, "الوحدة مطلوبة"),
-  price: z.coerce.number().min(0),
+  price: z.coerce.number().min(0, "السعر لا يكون سالباً").max(10_000_000),
 });
 
 const deptIds = (fd: FormData) => [...new Set(fd.getAll("departments").map(Number).filter(Boolean))];

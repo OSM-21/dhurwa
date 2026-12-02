@@ -102,8 +102,8 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
       <div>
         <Card>
           <form className="mb-4 grid gap-2 sm:grid-cols-5">
-            <input name="q" defaultValue={sp.q} placeholder="رقم الطلب أو نص..." className="input" dir="auto" />
-            <select name="status" defaultValue={sp.status ?? ""} className="input">
+            <input name="q" aria-label="بحث" defaultValue={sp.q} placeholder="رقم الطلب أو نص..." className="input" dir="auto" />
+            <select name="status" aria-label="تصفية بالحالة" defaultValue={sp.status ?? ""} className="input">
               <option value="">كل الحالات</option>
               {Object.entries(TICKET_STATUS).map(([k, [l]]) => (
                 <option key={k} value={k}>
@@ -112,7 +112,7 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
               ))}
             </select>
             {isOps && (
-              <select name="branch" defaultValue={sp.branch ?? ""} className="input">
+              <select name="branch" aria-label="تصفية بالفرع" defaultValue={sp.branch ?? ""} className="input">
                 <option value="">كل الفروع</option>
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -121,7 +121,7 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
                 ))}
               </select>
             )}
-            <select name="type" defaultValue={sp.type ?? ""} className="input">
+            <select name="type" aria-label="النوع" defaultValue={sp.type ?? ""} className="input">
               <option value="">كل الأنواع</option>
               {Object.entries(TICKET_TYPE).map(([k, l]) => (
                 <option key={k} value={k}>
@@ -146,20 +146,20 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
               <table className="tbl">
                 <thead>
                   <tr>
-                    <th>#</th>
+                    <th className="opt">#</th>
                     <th>العميل / الطلب</th>
-                    <th>الفرع</th>
-                    <th>النوع</th>
+                    <th className="opt">الفرع</th>
+                    <th className="opt">النوع</th>
                     <th>التعويض</th>
-                    <th>التقييم</th>
+                    <th className="opt">التقييم</th>
                     <th>الحالة</th>
-                    <th>التاريخ</th>
+                    <th className="opt">التاريخ</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map(({ t, customer, branch, comp, rating, ops }) => (
                     <tr key={t.id}>
-                      <td>
+                      <td className="opt">
                         <Link href={`/crm/${t.id}`} className="link tabular">
                           {t.id}
                         </Link>
@@ -172,10 +172,10 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
                           {t.orderNumber}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap">{branch}</td>
-                      <td className="whitespace-nowrap">{TICKET_TYPE[t.type]}</td>
+                      <td className="opt whitespace-nowrap">{branch}</td>
+                      <td className="opt whitespace-nowrap">{TICKET_TYPE[t.type]}</td>
                       <td className="tabular whitespace-nowrap">{Number(comp) ? money(comp) : "—"}</td>
-                      <td className="whitespace-nowrap">
+                      <td className="opt whitespace-nowrap">
                         {rating ? (
                           <span className="tabular text-dawn-600">
                             ★ <span className="text-ink">{rating}</span>
@@ -188,7 +188,7 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
                         <StatusBadge map={TICKET_STATUS} value={t.status} />
                         {ops && <div className="mt-1 text-xs text-violet-700">إجراء تشغيلي</div>}
                       </td>
-                      <td className="tabular whitespace-nowrap text-xs text-muted">{date(t.createdAt)}</td>
+                      <td className="opt tabular whitespace-nowrap text-xs text-muted">{date(t.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>

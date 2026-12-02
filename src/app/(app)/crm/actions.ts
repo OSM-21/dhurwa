@@ -2,6 +2,7 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { moneyAmount } from "@/lib/validation";
 import { db, schema as s } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { action, fdObject } from "@/lib/actions";
@@ -53,6 +54,12 @@ export const setTicketStatus = action(async (fd) => {
   assertRole(user, "OPERATIONS", "ADMIN");
   const id = Number(fd.get("id"));
   const status = z.enum(s.ticketStatusEnum.enumValues).parse(fd.get("status"));
+  const t = await db.query.tickets.findFirst({ where: eq(s.tickets.id, id), with: { opsAction: true } });
+  if (!t) throw new AppError("التذكرة غير موجودة");
+  // الانتقالات المسموحة: مفتوحة ← قيد المعالجة ← مغلقة، وإعادة الفتح فقط إن لم يُرفع إجراء تشغيلي
+  const allowed: Record<string, string[]> = { OPEN: ["IN_PROGRESS", "CLOSED"], IN_PROGRESS: ["CLOSED"], CLOSED: ["IN_PROGRESS"] };
+  if (!allowed[t.status].includes(status)) throw new AppError("انتقال غير مسموح لحالة التذكرة");
+  if (t.status === "CLOSED" && t.opsAction) throw new AppError("لا يمكن إعادة فتح تذكرة رُفع عليها إجراء تشغيلي");
   await db.update(s.tickets).set({ status, closedAt: status === "CLOSED" ? new Date() : null }).where(eq(s.tickets.id, id));
   revalidateCrm();
   return "تم تحديث الحالة";
@@ -65,7 +72,7 @@ export const addCompensation = action(async (fd) => {
     .object({
       ticketId: z.coerce.number().int(),
       type: z.enum(s.compensationTypeEnum.enumValues, { message: "اختر نوع التعويض" }),
-      value: z.coerce.number().positive("القيمة يجب أن تكون أكبر من صفر").max(100000),
+      value: moneyAmount(100_000),
     })
     .parse(fdObject(fd));
   const t = await db.query.tickets.findFirst({ where: eq(s.tickets.id, d.ticketId) });

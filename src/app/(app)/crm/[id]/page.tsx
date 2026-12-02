@@ -93,11 +93,11 @@ export default async function TicketDetail({ params }: { params: Promise<{ id: s
           {isOps && t.status !== "CLOSED" && (
             <ActionForm action={addCompensation} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
               <input type="hidden" name="ticketId" value={t.id} />
-              <select name="type" required className="input" defaultValue="">
+              <select name="type" aria-label="النوع" required className="input" defaultValue="">
                 <option value="" disabled>نوع التعويض</option>
                 {Object.entries(COMPENSATION_TYPE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
-              <input name="value" type="number" step="0.01" min="0.01" required placeholder="القيمة (ر.س)" className="input" />
+              <input name="value" aria-label="القيمة" type="number" step="0.01" min="0.01" required placeholder="القيمة (ر.س)" className="input" />
               <SubmitButton>إضافة</SubmitButton>
             </ActionForm>
           )}

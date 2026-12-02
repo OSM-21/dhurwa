@@ -89,13 +89,14 @@ export default async function Home() {
             <ul className="-mx-1 space-y-1">
               {notes.map((x) => (
                 <li key={x.id}>
-                  <Link href={x.link ?? "#"} className="flex gap-3 rounded-lg px-1 py-2 transition hover:bg-stone-50">
+                  {/* <a> وليس Link: حتى لا يُحمَّل الرابط مسبقاً فيُعلَّم الإشعار مقروءاً بمجرد ظهوره */}
+                  <a href={`/notifications/open/${x.id}`} className="flex gap-3 rounded-lg px-1 py-2 transition hover:bg-stone-50">
                     <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${x.read ? "bg-stone-200" : "bg-brand-500"}`} aria-label={x.read ? "مقروء" : "غير مقروء"} />
                     <span className="min-w-0">
                       <span className={`block text-[13.5px] leading-6 ${x.read ? "text-muted" : "font-medium text-ink"}`}>{x.title}</span>
                       <span className="block text-xs text-stone-400">{dateTime(x.createdAt)}</span>
                     </span>
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

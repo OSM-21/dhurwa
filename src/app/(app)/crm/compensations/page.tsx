@@ -25,22 +25,22 @@ export default async function CompensationsPage() {
         <Stat label="آخر 12 شهراً" value={money(year)} />
         <Stat label="متوسط شهري" value={money(rows.length ? year / rows.length : 0)} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="space-y-6">
         <Card title="حسب الشهر">
           {rows.length ? <Bars data={[...rows].reverse().map((r) => ({ label: month(`${r.month}-15`), value: Number(r.total) }))} format={money} /> : <Empty>لا توجد بيانات</Empty>}
         </Card>
         <Card title="التفاصيل">
           <div className="table-wrap">
             <table className="tbl">
-              <thead><tr><th>الشهر</th><th>العدد</th><th>استرجاع</th><th>كوبون</th><th>صنف مجاني</th><th>الإجمالي</th></tr></thead>
+              <thead><tr><th>الشهر</th><th>العدد</th><th className="opt">استرجاع</th><th className="opt">كوبون</th><th className="opt">صنف مجاني</th><th>الإجمالي</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.month}>
                     <td className="whitespace-nowrap">{month(`${r.month}-15`)}</td>
                     <td className="tabular">{r.count}</td>
-                    <td className="tabular whitespace-nowrap">{money(r.refund)}</td>
-                    <td className="tabular whitespace-nowrap">{money(r.coupon)}</td>
-                    <td className="tabular whitespace-nowrap">{money(r.freeItem)}</td>
+                    <td className="opt tabular whitespace-nowrap">{money(r.refund)}</td>
+                    <td className="opt tabular whitespace-nowrap">{money(r.coupon)}</td>
+                    <td className="opt tabular whitespace-nowrap">{money(r.freeItem)}</td>
                     <td className="tabular whitespace-nowrap font-semibold">{money(r.total)}</td>
                   </tr>
                 ))}

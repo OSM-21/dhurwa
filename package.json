@@ -12,7 +12,8 @@
     "db:seed": "tsx --env-file=.env src/db/seed.ts",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "test": "tsx --test tests/*.test.ts",
-    "test:e2e": "python3 tests/e2e.py"
+    "test:e2e": "python3 tests/e2e.py",
+    "test:security": "python3 tests/security.py"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db, schema as s } from "@/db";
@@ -34,10 +33,11 @@ export default async function NotificationsPage() {
           <ul className="divide-y divide-line">
             {rows.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <Link href={x.link ?? "#"} className={`text-sm hover:text-brand-700 ${x.read ? "text-muted" : "font-medium"}`}>
+                {/* <a> وليس Link: حتى لا يُحمَّل الرابط مسبقاً فيُعلَّم الإشعار مقروءاً بمجرد ظهوره */}
+                  <a href={`/notifications/open/${x.id}`} className={`text-sm hover:text-brand-700 ${x.read ? "text-muted" : "font-medium"}`}>
                   {!x.read && <span className="me-2 inline-block h-2 w-2 rounded-full bg-brand-500" />}
                   {x.title}
-                </Link>
+                </a>
                 <span className="text-xs text-stone-400">{dateTime(x.createdAt)}</span>
               </li>
             ))}

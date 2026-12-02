@@ -18,5 +18,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const buf = await readFile(file).catch(() => null);
   if (!buf) return new Response("غير موجود", { status: 404 });
   const ext = c.attachmentPath.split(".").pop() ?? "";
-  return new Response(new Uint8Array(buf), { headers: { "content-type": TYPES[ext] ?? "application/octet-stream", "cache-control": "private, max-age=60" } });
+  return new Response(new Uint8Array(buf), { headers: { "content-type": TYPES[ext] ?? "application/octet-stream", "cache-control": "private, max-age=60", "x-content-type-options": "nosniff" } });
 }

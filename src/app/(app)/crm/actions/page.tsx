@@ -24,7 +24,7 @@ export default async function OpsActionsPage() {
         {rows.length ? (
           <div className="table-wrap">
             <table className="tbl">
-              <thead><tr><th>التذكرة</th><th>الفرع</th><th>المطلوب</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+              <thead><tr><th>التذكرة</th><th className="opt">الفرع</th><th>المطلوب</th><th>الحالة</th><th className="opt">التاريخ</th></tr></thead>
               <tbody>
                 {rows.map((a) => (
                   <tr key={a.id} className={waitingOnMe(a.status) ? "bg-dawn-50/40" : ""}>
@@ -32,13 +32,13 @@ export default async function OpsActionsPage() {
                       <Link href={`/crm/${a.ticketId}`} className="link">#{a.ticketId}</Link>
                       <div className="text-xs text-muted" dir="ltr">{a.ticket.orderNumber}</div>
                     </td>
-                    <td className="whitespace-nowrap">{a.branch.name}</td>
+                    <td className="opt whitespace-nowrap">{a.branch.name}</td>
                     <td className="max-w-md">{a.request.split("\n")[0]}</td>
                     <td>
                       <StatusBadge map={OPS_STATUS} value={a.status} />
                       {waitingOnMe(a.status) && <div className="mt-1.5"><YourTurn /></div>}
                     </td>
-                    <td className="whitespace-nowrap text-xs text-muted">{dateTime(a.createdAt)}</td>
+                    <td className="opt whitespace-nowrap text-xs text-muted">{dateTime(a.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>

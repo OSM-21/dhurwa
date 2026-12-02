@@ -33,13 +33,13 @@ export default async function CrmDashboard() {
         <Card title="ملخص الفروع" className="lg:col-span-2">
           <div className="table-wrap">
             <table className="tbl">
-              <thead><tr><th>الفرع</th><th>الشكاوى</th><th>مفتوحة</th><th>التعويضات</th><th>متوسط التقييم</th></tr></thead>
+              <thead><tr><th>الفرع</th><th>الشكاوى</th><th className="opt">مفتوحة</th><th>التعويضات</th><th>متوسط التقييم</th></tr></thead>
               <tbody>
                 {d.byBranch.map((b) => (
                   <tr key={b.branch}>
                     <td className="font-medium">{b.branch}</td>
                     <td className="tabular">{b.tickets}</td>
-                    <td className="tabular">{b.open}</td>
+                    <td className="opt tabular">{b.open}</td>
                     <td className="tabular">{money(b.comp)}</td>
                     <td className="tabular">{b.avgRating ? `${b.avgRating.toFixed(2)} ★` : "—"}</td>
                   </tr>

@@ -53,7 +53,7 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
         {b.items.length ? (
           <div className="table-wrap">
             <table className="tbl">
-              <thead><tr><th>البند</th><th>المعتمد</th><th>المصروف</th><th>المتبقي</th><th className="w-48">الاستهلاك</th></tr></thead>
+              <thead><tr><th>البند</th><th className="opt">المعتمد</th><th className="opt">المصروف</th><th>المتبقي</th><th className="w-48">الاستهلاك</th></tr></thead>
               <tbody>
                 {b.items.map((i) => {
                   const sp = spent.get(i.id) ?? 0;
@@ -61,8 +61,8 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
                   return (
                     <tr key={i.id}>
                       <td className="font-medium">{i.name}</td>
-                      <td className="tabular whitespace-nowrap">{money(i.approvedAmount)}</td>
-                      <td className="tabular whitespace-nowrap">{money(sp)}</td>
+                      <td className="opt tabular whitespace-nowrap">{money(i.approvedAmount)}</td>
+                      <td className="opt tabular whitespace-nowrap">{money(sp)}</td>
                       <td className={`tabular whitespace-nowrap font-semibold ${rem < 0 ? "text-red-600" : rem < i.approvedAmount * 0.1 ? "text-dawn-800" : ""}`}>{money(rem)}</td>
                       <td className="min-w-[160px]"><Progress value={sp} max={i.approvedAmount} /></td>
                     </tr>
@@ -70,8 +70,8 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
                 })}
                 <tr className="font-semibold">
                   <td>الإجمالي</td>
-                  <td className="tabular">{money(totals.ap)}</td>
-                  <td className="tabular">{money(totals.sp)}</td>
+                  <td className="opt tabular">{money(totals.ap)}</td>
+                  <td className="opt tabular">{money(totals.sp)}</td>
                   <td className="tabular">{money(totals.ap - totals.sp)}</td>
                   <td className="min-w-[160px]"><Progress value={totals.sp} max={totals.ap} /></td>
                 </tr>
@@ -123,12 +123,12 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
           {expenses.length ? (
             <div className="table-wrap">
               <table className="tbl">
-                <thead><tr><th>التاريخ</th><th>البند</th><th>الوصف</th><th>المبلغ</th></tr></thead>
+                <thead><tr><th className="opt">التاريخ</th><th className="opt">البند</th><th>الوصف</th><th>المبلغ</th></tr></thead>
                 <tbody>
                   {expenses.map((e) => (
                     <tr key={e.id}>
-                      <td className="whitespace-nowrap text-muted">{date(e.spentAt)}</td>
-                      <td className="whitespace-nowrap">{e.item.name}</td>
+                      <td className="opt whitespace-nowrap text-muted">{date(e.spentAt)}</td>
+                      <td className="opt whitespace-nowrap">{e.item.name}</td>
                       <td>{e.description}{e.exceptionId && <span className="ms-1 text-xs text-violet-700">(استثناء)</span>}<div className="text-xs text-stone-400">{e.createdBy.name}</div></td>
                       <td className="tabular whitespace-nowrap">{money(e.amount)}</td>
                     </tr>

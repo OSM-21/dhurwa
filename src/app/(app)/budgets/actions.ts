@@ -1,7 +1,8 @@
 "use server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { moneyAmount } from "@/lib/validation";
 import { db, schema as s } from "@/db";
 import { requireUser, type SessionUser } from "@/lib/auth";
 import { action, fdObject } from "@/lib/actions";
@@ -11,7 +12,7 @@ import { EXCEPTION_NEXT, isPendingException } from "@/lib/workflows";
 import { EXCEPTION_STATUS } from "@/lib/labels";
 import { notifyRoles, notifyUsers } from "@/lib/notify";
 
-const amount = z.coerce.number().positive("المبلغ يجب أن يكون أكبر من صفر").max(100_000_000);
+const amount = moneyAmount();
 
 /** هل يحق للمستخدم العمل على ميزانية هذا القسم؟ */
 async function assertBudgetAccess(user: SessionUser, budgetId: number) {
@@ -156,13 +157,27 @@ export const closeYear = action(async (fd) => {
   const user = await requireUser();
   assertRole(user, "FINANCE", "ADMIN");
   const year = Number(fd.get("year"));
-  const rows = await db.update(s.budgets).set({ status: "CLOSED", closedAt: new Date() }).where(and(eq(s.budgets.year, year), eq(s.budgets.status, "OPEN"))).returning();
+  // نفس قاعدة إقفال ميزانية واحدة: لا إقفال مع طلبات استثناء معلقة
+  const blocked = await db
+    .selectDistinct({ budgetId: s.budgetItems.budgetId, dept: s.departments.name })
+    .from(s.budgetExceptions)
+    .innerJoin(s.budgetItems, eq(s.budgetItems.id, s.budgetExceptions.itemId))
+    .innerJoin(s.budgets, eq(s.budgets.id, s.budgetItems.budgetId))
+    .innerJoin(s.departments, eq(s.departments.id, s.budgets.departmentId))
+    .where(and(eq(s.budgets.year, year), inArray(s.budgetExceptions.status, ["PENDING_MANAGER", "PENDING_FINANCE", "PENDING_ADMIN"])));
+  const blockedIds = blocked.map((b) => b.budgetId);
+  const rows = await db
+    .update(s.budgets)
+    .set({ status: "CLOSED", closedAt: new Date() })
+    .where(and(eq(s.budgets.year, year), eq(s.budgets.status, "OPEN"), blockedIds.length ? notInArray(s.budgets.id, blockedIds) : undefined))
+    .returning();
   revalidatePath("/budgets", "layout");
-  return `تم إقفال ${rows.length} ميزانية لسنة ${year}`;
+  const skipped = blocked.length ? ` — لم تُقفل ميزانيات: ${blocked.map((b) => b.dept).join("، ")} لوجود استثناءات معلقة` : "";
+  return `تم إقفال ${rows.length} ميزانية لسنة ${year}${skipped}`;
 });
 
 const PlanItems = z
-  .array(z.object({ name: z.string().trim().min(2), amount: z.coerce.number().positive(), justification: z.string().trim().default("") }))
+  .array(z.object({ name: z.string().trim().min(2, "اسم البند قصير"), amount: moneyAmount(), justification: z.string().trim().default("") }))
   .min(1, "أضف بنداً واحداً على الأقل");
 
 export const submitBudgetPlan = action(async (fd) => {
@@ -170,6 +185,7 @@ export const submitBudgetPlan = action(async (fd) => {
   assertRole(user, "DEPT_MANAGER");
   if (!user.departmentId) throw new ForbiddenError();
   const year = Number(fd.get("year"));
+  if (year !== new Date().getFullYear() + 1) throw new AppError("طلب الميزانية للسنة القادمة فقط");
   const names = fd.getAll("name").map(String);
   const amounts = fd.getAll("amount").map(String);
   const just = fd.getAll("justification").map(String);

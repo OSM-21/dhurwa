@@ -80,7 +80,7 @@ export default async function CustodyPage({ searchParams }: { searchParams: SP }
       <div>
         <Card>
           <form className="mb-4 grid gap-3 sm:grid-cols-4">
-            <select name="status" defaultValue={sp.status ?? ""} className="input">
+            <select name="status" aria-label="تصفية بالحالة" defaultValue={sp.status ?? ""} className="input">
               <option value="">كل الحالات</option>
               {Object.entries(CUSTODY_STATUS).map(([k, [l]]) => (
                 <option key={k} value={k}>
@@ -89,7 +89,7 @@ export default async function CustodyPage({ searchParams }: { searchParams: SP }
               ))}
             </select>
             {departments.length > 0 && (
-              <select name="dept" defaultValue={sp.dept ?? ""} className="input">
+              <select name="dept" aria-label="تصفية بالقسم" defaultValue={sp.dept ?? ""} className="input">
                 <option value="">كل الأقسام</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -98,7 +98,7 @@ export default async function CustodyPage({ searchParams }: { searchParams: SP }
                 ))}
               </select>
             )}
-            <select name="emp" defaultValue={sp.emp ?? ""} className="input">
+            <select name="emp" aria-label="تصفية بالموظف" defaultValue={sp.emp ?? ""} className="input">
               <option value="">كل الموظفين</option>
               {employees.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -118,19 +118,19 @@ export default async function CustodyPage({ searchParams }: { searchParams: SP }
               <table className="tbl">
                 <thead>
                   <tr>
-                    <th>#</th>
+                    <th className="opt">#</th>
                     <th>الموظف</th>
-                    <th>النوع</th>
-                    <th>القسم</th>
+                    <th className="opt">النوع</th>
+                    <th className="opt">القسم</th>
                     <th>القيمة</th>
                     <th>الحالة</th>
-                    <th>التاريخ</th>
+                    <th className="opt">التاريخ</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((c) => (
                     <tr key={c.id}>
-                      <td>
+                      <td className="opt">
                         <Link className="link tabular" href={`/custody/${c.id}`}>
                           {c.id}
                         </Link>
@@ -141,13 +141,13 @@ export default async function CustodyPage({ searchParams }: { searchParams: SP }
                         </Link>
                         <div className="max-w-56 truncate text-xs text-muted">{c.description}</div>
                       </td>
-                      <td className="whitespace-nowrap">{c.type}</td>
-                      <td className="whitespace-nowrap">{c.department.name}</td>
+                      <td className="opt whitespace-nowrap">{c.type}</td>
+                      <td className="opt whitespace-nowrap">{c.department.name}</td>
                       <td className="tabular whitespace-nowrap">{money(c.value)}</td>
                       <td>
                         <StatusBadge map={CUSTODY_STATUS} value={c.status} />
                       </td>
-                      <td className="tabular whitespace-nowrap text-muted">{date(c.createdAt)}</td>
+                      <td className="opt tabular whitespace-nowrap text-muted">{date(c.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { moneyAmount } from "@/lib/validation";
 import { db, schema as s } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { action, fdObject } from "@/lib/actions";
@@ -16,7 +17,7 @@ const CreateSchema = z.object({
   employeeId: z.coerce.number().int().positive("اختر الموظف"),
   type: z.string().trim().min(2, "نوع العهدة مطلوب").max(80),
   description: z.string().trim().min(3, "الوصف مطلوب"),
-  value: z.coerce.number().positive("القيمة يجب أن تكون أكبر من صفر").max(10_000_000),
+  value: moneyAmount(10_000_000),
 });
 
 /** مدير القسم ينشئ طلب عهدة لموظف في قسمه */
