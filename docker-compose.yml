@@ -1,0 +1,12 @@
+# قاعدة بيانات PostgreSQL محلية للتطوير: docker compose up -d
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: dhurwa
+      POSTGRES_PASSWORD: dhurwa_dev
+      POSTGRES_DB: dhurwa
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:

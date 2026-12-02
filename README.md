@@ -1,36 +1,177 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ذروة — المنصة الموحدة
 
-## Getting Started
+نسخة مصغّرة من منصة داخلية تجمع أنظمة شركة ذروة السعود في مكان واحد:
+**العهد، ميزانيات الأقسام، خدمة العملاء (CRM)، الأصناف الموحدة ومستندات «أوراق»، وطلبات التطوير بالذكاء الاصطناعي.**
 
-First, run the development server:
+واجهة عربية بالكامل (RTL) تعمل على الجوال، وصلاحيات كل دور مطبّقة في الخادم.
+
+---
+
+## التقنيات
+
+| الطبقة | التقنية |
+|---|---|
+| الإطار | Next.js 15 (App Router + Server Actions) + TypeScript |
+| قاعدة البيانات | PostgreSQL 16 |
+| الوصول للبيانات | Drizzle ORM (المخطط: `src/db/schema.ts`، والهجرات: `drizzle/`) |
+| الدخول | JWT موقّع (jose) في كوكي httpOnly + bcrypt |
+| الواجهة | Tailwind CSS 4 + خط IBM Plex Sans Arabic |
+| PDF | Chrome عبر puppeteer-core (تشكيل عربي صحيح) |
+| الذكاء الاصطناعي | Claude API (اختياري) مع محاكاة محلية تلقائية |
+| التحقق من المدخلات | zod |
+
+---
+
+## خطوات التشغيل
+
+**المتطلبات:** Node.js 22+، وPostgreSQL 16 (أو Docker)، وGoogle Chrome لتوليد PDF (اختياري: بدونه تفتح صفحة طباعة).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# 1) قاعدة البيانات (أو استخدم PostgreSQL مثبت عندك)
+docker compose up -d
+
+# 2) الإعدادات
+cp .env.example .env        # عدّل SESSION_SECRET، وأضف ANTHROPIC_API_KEY إن أردت
+
+# 3) الحزم + الجداول + البيانات التجريبية
+npm install
+npm run db:setup            # = db:migrate + db:seed
+
+# 4) التشغيل
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| أمر | الوظيفة |
+|---|---|
+| `npm run db:seed` | يمسح البيانات ويعيد إنشاء البيانات التجريبية |
+| `npm run db:generate` | يولّد migration بعد تعديل `schema.ts` |
+| `npm test` | اختبارات الوحدة للمنطق (آلات الحالات، القوالب، المطابقة، المحاكاة) |
+| `npm run test:e2e` | اختبار شامل بالمتصفح عبر كل الأدوار (يحتاج Python + Playwright والسيرفر شغّال) |
+| `npm run build && npm start` | نسخة الإنتاج |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## الحسابات التجريبية
 
-## Learn More
+كلمة المرور لكل الحسابات: **`Dhurwa@2026`** (تجريبية فقط). صفحة الدخول فيها أزرار تعبّي الحساب بضغطة.
 
-To learn more about Next.js, take a look at the following resources:
+| الدور | البريد | النطاق |
+|---|---|---|
+| مدير النظام (والإدارة ومدير التقنية) | `admin@droua.test` | كل شيء |
+| مدير قسم | `it.manager@droua.test` | قسم تقنية المعلومات |
+| مدير قسم | `marketing.manager@droua.test` | قسم التسويق |
+| الموارد البشرية | `hr@droua.test` | كل العهد + القوالب |
+| المالية | `finance@droua.test` | كل الميزانيات |
+| العمليات | `ops@droua.test` | كل التذاكر |
+| مدير فرع | `olaya.branch@droua.test` | فرع العليا |
+| مدير فرع | `tahlia.branch@droua.test` | فرع التحلية |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## ما تم إنجازه
 
-## Deploy on Vercel
+### 1) العهد ✅ الحد الأدنى + ✅ الإضافي
+- [x] مدير القسم ينشئ طلب عهدة (الموظف، النوع، الوصف، القيمة) لموظفي قسمه فقط
+- [x] الحالات: جديد ← معتمد من HR ← مُسلّم (مُفعّل) ← مُرجَع ← مغلق، أو مرفوض مع سبب إلزامي
+- [x] سجل حركات لكل عهدة (من غيّر الحالة، ومتى، وملاحظته)
+- [x] قائمة مع فلترة بالحالة والقسم والموظف
+- [x] **إضافي:** إشعار داخل المنصة عند كل تغيير حالة
+- [x] **إضافي:** رفع صورة الاستلام (محفوظة خارج `public` وتُقدَّم بعد فحص الصلاحية)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 2) ميزانيات الأقسام ✅ الحد الأدنى + ✅ الإضافي
+- [x] ميزانية سنوية لكل قسم مقسمة إلى بنود بمبالغ معتمدة
+- [x] تسجيل مصروف على بند، وعرض المصروف والمتبقي (يُحسب ولا يُخزّن)
+- [x] منع الصرف عند التجاوز، مع قفل صف البند (`SELECT … FOR UPDATE`) حتى لا يتجاوز صرفان متزامنان الحد
+- [x] طلب استثناء يمر بثلاث مراحل: مدير القسم ← المالية ← الإدارة، ويُسجَّل المصروف تلقائياً عند الاعتماد النهائي
+- [x] **إضافي:** إقفال السنة (لكل ميزانية أو لكل السنة)
+- [x] **إضافي:** طلب ميزانية السنة القادمة من كل قسم، واعتماده ينشئ الميزانية وبنودها تلقائياً
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 3) خدمة العملاء ✅ الحد الأدنى + ✅ الإضافي
+- [x] تذكرة شكوى: العميل، الفرع، رقم الطلب، النوع، الحالة
+- [x] تعويضات مرتبطة بالتذكرة (النوع والقيمة) + صفحة إجمالي التعويضات الشهرية
+- [x] ربط تقييم العميل بالتذكرة عن طريق رقم الطلب، تلقائياً من الجهتين
+- [x] الإجراء التشغيلي: بعد إغلاق تذكرة فيها تعويض ← العمليات ترفعه للفرع ← الفرع يكتب السبب والإجراء ← العمليات تغلق (أو تعيده للفرع)
+- [x] **إضافي:** لوحة مؤشرات لحظية تتحدث كل 15 ثانية (عدد الشكاوى، التعويضات حسب الفرع، متوسط التقييم)
+- [x] **إضافي:** ربط تقييمات Google Maps بالاسم أو النص (توحيد الهمزات، كلمات مشتركة، رقم طلب داخل النص) مع اقتراحات وزر ربط
+
+### 4) الأصناف الموحدة ومستندات «أوراق» ✅ الحد الأدنى + ✅ الإضافي
+- [x] كتالوج أصناف واحد، وجدول ربط `item_departments` يحدد أي قسم يرى أي صنف
+- [x] قوالب مستندات بمتغيرات `{{اسم_المتغير}}` تُكتشف تلقائياً وتظهر كحقول
+- [x] PDF عربي صحيح: RTL، خط مضمّن، حدود A4، جداول، خانات توقيع، ترقيم صفحات
+- [x] **إضافي:** زر «نموذج استلام» في صفحة العهدة يعبّي القالب من بياناتها
+
+### 5) طلبات التطوير بالذكاء الاصطناعي ✅ الحد الأدنى + ✅ الإضافي
+- [x] مدير القسم يكتب فكرة أو مشكلة
+- [x] تتحول إلى خطة منظمة (الهدف، الخطوات، الشاشات المتأثرة) عبر Claude API، أو بمحاكاة محلية إن لم يوجد مفتاح. رد النموذج يُتحقق منه بـ zod دائماً
+- [x] اعتمادان: مدير القسم ← مدير التقنية ← «جاهز للتطوير» (أو رفض مع سبب)
+- [x] **إضافي:** محادثة متعددة الرسائل لتعديل الخطة قبل الإرسال
+
+### عام
+- [x] الصلاحيات في الخادم: `src/lib/rbac.ts` (أدوار + نطاقات بيانات)، والصفحات تعطي 404 لما هو خارج النطاق
+- [x] واجهة عربية RTL متجاوبة (شريط جانبي على الكمبيوتر، وقائمة منسدلة على الجوال)
+- [x] صفحة رئيسية لكل دور: «مهامك الآن» مع العدادات
+- [x] 9 اختبارات وحدة + اختبار E2E يغطي 24 سيناريو عبر كل الأدوار (كلها ناجحة)
+
+## ما لم يتم أو يمكن تحسينه
+- [ ] **الإشعارات بالبريد أو الجوال:** الموجود حالياً إشعارات داخل المنصة فقط
+- [ ] **تقييمات Google Maps تُدخل يدوياً:** الربط بـ Google Places API يحتاج مفتاحاً وحساب نشاط تجاري
+- [ ] **لا توجد شاشة لإدارة المستخدمين والموظفين والفروع:** تُنشأ حالياً من ملف البيانات التجريبية
+- [ ] **المرفقات تُحفظ على القرص المحلي:** في الإنتاج يُفضَّل تخزين سحابي مثل S3 أو Supabase Storage
+- [ ] **لا يوجد سجل تدقيق عام (audit log):** كل وحدة لها سجل حركات خاص بها فقط
+- [ ] **لا يوجد تحديد لمعدل الطلبات (rate limiting)** على صفحة الدخول
+
+---
+
+## بنية المشروع
+
+```
+src/
+├── db/
+│   ├── schema.ts        ← كل الجداول والعلاقات (ابدأ من هنا)
+│   ├── index.ts         ← اتصال قاعدة البيانات
+│   └── seed.ts          ← البيانات التجريبية
+├── lib/
+│   ├── auth.ts          ← الجلسة والمستخدم الحالي
+│   ├── rbac.ts          ← الصلاحيات ونطاقات البيانات  ★
+│   ├── workflows.ts     ← آلات الحالات (منطق صافٍ مختبر)  ★
+│   ├── budget.ts        ← الصرف ومنع التجاوز مع القفل
+│   ├── ai.ts / ai-mock.ts ← Claude API والمحاكاة
+│   ├── templates.ts / pdf.ts ← القوالب وPDF العربي
+│   ├── crm-match.ts     ← مطابقة تقييمات Google
+│   └── actions.ts       ← غلاف موحد للأخطاء في Server Actions
+├── app/(app)/<وحدة>/
+│   ├── page.tsx         ← الصفحة (Server Component)
+│   └── actions.ts       ← العمليات (Server Actions) — كل واحدة تفحص الصلاحية
+└── components/          ← مكونات الواجهة
+```
+
+## قاعدة البيانات (ملخص العلاقات)
+
+```
+departments ─┬─< users >─┬─ branches
+             ├─< employees ─< custodies ─< custody_events
+             ├─< budgets ─< budget_items ─┬─< expenses
+             │                            └─< budget_exceptions ─< exception_events
+             ├─< budget_plans
+             ├─< item_departments >─ items          (many-to-many)
+             └─< dev_requests ─┬─< dev_request_messages
+                               └─< dev_request_events
+customers ─< tickets ─┬─< compensations
+          branches ─< ├─< ratings      (+ order_number للربط)
+                      └── operational_actions (1:1)
+document_templates, notifications
+```
+
+## أدوات الذكاء الاصطناعي المستخدمة
+التفاصيل الكاملة في [`AI_LOG.md`](./AI_LOG.md)، والخطة في [`PLAN.md`](./PLAN.md).
+
+| الأداة | النموذج | الاستخدام | لماذا |
+|---|---|---|---|
+| Claude (وضع الوكيل مع أدوات الملفات والطرفية والمتصفح) | Claude Opus 5.5 | البناء الكامل: المخطط، الكود، الاختبارات، فحص الواجهة بلقطات شاشة | يقرأ متطلبات PDF مباشرة، وينفّذ الأوامر، ويختبر بنفسه في المتصفح ويصلح ما يفشل |
+| Claude API داخل المنصة | `claude-sonnet-5-5` (قابل للتغيير عبر `AI_MODEL`) | تحويل الأفكار إلى خطط في وحدة طلبات التطوير | سريع ومناسب لمخرجات JSON منظمة بالعربي |
+
+## الأمان
+- لا توجد مفاتيح أو كلمات مرور حقيقية في المستودع: `.env` مستثنى، و`.env.example` فيه قيم تطوير فقط
+- كلمات المرور مشفرة بـ bcrypt، والجلسة كوكي httpOnly موقّع
+- كل Server Action يفحص الدور، وكل استعلام قراءة يطبّق نطاق القسم أو الفرع
+- كل مدخل يُتحقق منه بـ zod، والقوالب تهرّب HTML لمنع الحقن
