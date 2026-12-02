@@ -1,26 +1,43 @@
 @import "tailwindcss";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --color-brand-50: #eefaf7;
+  --color-brand-100: #d5f2ea;
+  --color-brand-500: #14907a;
+  --color-brand-600: #0e7563;
+  --color-brand-700: #0c5d50;
+  --color-brand-900: #0a3a33;
+  --color-ink: #172126;
+  --color-sand: #f6f4ef;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+html, body { background: var(--color-sand); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* أرقام بعرض ثابت في الجداول */
+.tabular { font-variant-numeric: tabular-nums; }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* عناصر النماذج الموحدة */
+.input {
+  @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none transition
+         focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:bg-stone-100;
 }
+.label { @apply mb-1 block text-sm font-medium text-stone-700; }
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition
+         disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap;
+}
+.btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+.btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+.btn-ghost { @apply btn border border-stone-300 bg-white text-stone-700 hover:bg-stone-50; }
+.card { @apply rounded-xl border border-stone-200 bg-white shadow-sm; }
+.table-wrap { @apply overflow-x-auto; }
+.tbl { @apply w-full text-sm; }
+.tbl th { @apply border-b border-stone-200 bg-stone-50 px-3 py-2 text-start font-medium text-stone-600 whitespace-nowrap; }
+.tbl td { @apply border-b border-stone-100 px-3 py-2.5 align-top; }
+.tbl tr:hover td { @apply bg-stone-50/60; }
+.link { @apply text-brand-600 hover:underline; }
