@@ -26,7 +26,7 @@ export function TemplateEditor({ initial }: { initial?: { id: number; name: stri
       </div>
       <label className="block">
         <span className="label">نص القالب</span>
-        <textarea name="body" required rows={14} value={body} onChange={(e) => setBody(e.target.value)} className="input font-mono text-[13px] leading-6" />
+        <textarea name="body" required rows={14} value={body} onChange={(e) => setBody(e.target.value)} className="input text-[13.5px] leading-7" />
       </label>
       <div className="rounded-lg bg-stone-50 p-3 text-xs text-stone-600">
         <div className="mb-1 font-medium">المتغيرات المكتشفة ({vars.length}): {vars.join("، ") || "لا يوجد"}</div>

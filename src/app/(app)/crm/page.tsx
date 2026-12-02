@@ -4,7 +4,7 @@ import { db, schema as s } from "@/db";
 import { pageGuard } from "@/lib/guard";
 import { hasRole, ticketScope } from "@/lib/rbac";
 import { TICKET_STATUS, TICKET_TYPE } from "@/lib/labels";
-import { dateTime, money } from "@/lib/format";
+import { date, money } from "@/lib/format";
 import { Badge, Card, Empty, Field, PageHeader, StatusBadge } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { createTicket } from "./actions";
@@ -81,17 +81,17 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
                       <td><Link href={`/crm/${t.id}`} className="link tabular">{t.id}</Link></td>
                       <td>
                         <Link href={`/crm/${t.id}`} className="font-medium hover:text-brand-700">{customer}</Link>
-                        <div className="tabular text-xs text-stone-500" dir="ltr">{t.orderNumber}</div>
+                        <div className="tabular text-xs text-muted" dir="ltr">{t.orderNumber}</div>
                       </td>
                       <td className="whitespace-nowrap">{branch}</td>
                       <td className="whitespace-nowrap">{TICKET_TYPE[t.type]}</td>
                       <td className="tabular whitespace-nowrap">{Number(comp) ? money(comp) : "—"}</td>
-                      <td className="whitespace-nowrap">{rating ? `${"★".repeat(rating)}` : "—"}</td>
+                      <td className="whitespace-nowrap">{rating ? <span className="tabular text-dawn-600">★ <span className="text-ink">{rating}</span></span> : "—"}</td>
                       <td>
                         <StatusBadge map={TICKET_STATUS} value={t.status} />
                         {ops && <div className="mt-1 text-xs text-violet-700">إجراء تشغيلي</div>}
                       </td>
-                      <td className="whitespace-nowrap text-xs text-stone-500">{dateTime(t.createdAt)}</td>
+                      <td className="tabular whitespace-nowrap text-xs text-muted">{date(t.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -101,7 +101,7 @@ export default async function TicketsPage({ searchParams }: { searchParams: SP }
         </Card>
 
         {isOps && (
-          <Card title="تذكرة شكوى جديدة" className="h-fit">
+          <Card variant="side" title="تذكرة شكوى جديدة" className="h-fit">
             <ActionForm action={createTicket}>
               <Field label="اسم العميل"><input name="customerName" required className="input" /></Field>
               <Field label="الجوال"><input name="phone" required placeholder="05xxxxxxxx" dir="ltr" className="input text-left" /></Field>

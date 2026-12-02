@@ -1,3 +1,4 @@
+import { Printer } from "lucide-react";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db, schema as s } from "@/db";
@@ -19,7 +20,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
     <>
       <PageHeader back={{ href: "/documents", label: "المستندات" }} title={t.name} subtitle="عبّئ المتغيرات ثم اطبع PDF" />
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card title="تعبئة المستند">
+        <Card variant="side" title="تعبئة المستند">
           {/* النموذج يرسل مباشرة لمسار PDF ويفتح في تبويب جديد */}
           <form action="/api/documents/pdf" method="post" target="_blank" className="space-y-3">
             <input type="hidden" name="templateId" value={t.id} />
@@ -34,13 +35,13 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
               </label>
             ))}
             <div className="flex gap-2 pt-2">
-              <button name="mode" value="pdf" className="btn-primary">🖨 طباعة PDF</button>
+              <button name="mode" value="pdf" className="btn-primary"><Printer className="h-4 w-4" /> طباعة PDF</button>
               <button name="mode" value="preview" className="btn-ghost">معاينة</button>
             </div>
           </form>
         </Card>
         {hasRole(user, "HR", "ADMIN") && (
-          <Card title="تعديل القالب">
+          <Card variant="side" title="تعديل القالب">
             <TemplateEditor initial={{ id: t.id, name: t.name, slug: t.slug, body: t.body }} />
           </Card>
         )}

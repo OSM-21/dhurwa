@@ -5,6 +5,7 @@ import { pageGuard } from "@/lib/guard";
 import { hasRole } from "@/lib/rbac";
 import { extractVariables } from "@/lib/templates";
 import { date } from "@/lib/format";
+import { FileText } from "lucide-react";
 import { Badge, Card, Empty, PageHeader } from "@/components/ui";
 import { TemplateEditor } from "./template-editor";
 
@@ -22,20 +23,20 @@ export default async function DocumentsPage() {
           {templates.length ? templates.map((t) => {
             const vars = extractVariables(t.body);
             return (
-              <Link key={t.id} href={`/documents/${t.id}`} className="card block p-4 transition hover:border-brand-500">
-                <div className="mb-1 text-3xl" aria-hidden>📄</div>
+              <Link key={t.id} href={`/documents/${t.id}`} className="card block p-5 transition hover:border-brand-500 hover:shadow-[0_2px_0_var(--color-brand-100)]">
+                <span className="mb-3 grid h-10 w-10 place-items-center rounded-lg bg-brand-50 text-brand-700"><FileText className="h-5 w-5" /></span>
                 <div className="font-semibold">{t.name}</div>
-                <div className="mb-3 text-xs text-stone-500" dir="ltr">{t.slug} · {date(t.updatedAt)}</div>
+                <div className="mb-3 mt-0.5 text-xs text-muted">آخر تعديل <span className="tabular">{date(t.updatedAt)}</span> · {vars.length} حقول</div>
                 <div className="flex flex-wrap gap-1">
-                  {vars.slice(0, 6).map((v) => <Badge key={v} tone="teal">{v.replace(/_/g, " ")}</Badge>)}
-                  {vars.length > 6 && <Badge>+{vars.length - 6}</Badge>}
+                  {vars.slice(0, 6).map((v) => <Badge key={v} tone="gray" dot={false}>{v.replace(/_/g, " ")}</Badge>)}
+                  {vars.length > 6 && <Badge dot={false}>+{vars.length - 6}</Badge>}
                 </div>
               </Link>
             );
           }) : <Empty>لا توجد قوالب</Empty>}
         </div>
         {canEdit && (
-          <Card title="قالب جديد" className="h-fit">
+          <Card variant="side" title="قالب جديد" className="h-fit">
             <TemplateEditor />
           </Card>
         )}

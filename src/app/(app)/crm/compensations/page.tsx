@@ -21,9 +21,9 @@ export default async function CompensationsPage() {
     <>
       <PageHeader title="إجمالي التعويضات الشهرية" subtitle="مجموع التعويضات المرتبطة بتذاكر الشكاوى — آخر 12 شهراً" />
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <Stat label="تعويضات هذا الشهر" value={money(thisMonth?.total ?? 0)} hint={`${num(thisMonth?.count ?? 0)} تعويض`} tone="amber" />
+        <Stat label="تعويضات هذا الشهر" value={money(thisMonth?.total ?? 0)} hint={`${num(thisMonth?.count ?? 0)} تعويض`} />
         <Stat label="آخر 12 شهراً" value={money(year)} />
-        <Stat label="متوسط شهري" value={money(rows.length ? year / rows.length : 0)} tone="gray" />
+        <Stat label="متوسط شهري" value={money(rows.length ? year / rows.length : 0)} />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="حسب الشهر">

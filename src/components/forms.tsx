@@ -84,7 +84,7 @@ export function ActionButton({
       onSubmit={(e) => {
         if (confirm && !window.confirm(confirm)) e.preventDefault();
       }}
-      className={requiresNote ? "flex w-full flex-col gap-2 rounded-lg border border-stone-200 p-3 sm:flex-row" : "inline-flex flex-col gap-1"}
+      className={requiresNote ? "flex w-full flex-col gap-2 rounded-lg border border-line p-3 sm:flex-row" : "inline-flex flex-col gap-1"}
     >
       {hidden}
       {requiresNote && <input name="note" required minLength={3} placeholder={notePlaceholder} className="input" autoFocus />}

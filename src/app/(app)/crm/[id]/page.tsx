@@ -6,7 +6,7 @@ import { pageGuard } from "@/lib/guard";
 import { hasRole, ticketScope } from "@/lib/rbac";
 import { COMPENSATION_TYPE, OPS_STATUS, RATING_SOURCE, TICKET_STATUS, TICKET_TYPE } from "@/lib/labels";
 import { dateTime, money } from "@/lib/format";
-import { Card, Dl, Empty, Field, PageHeader, StatusBadge } from "@/components/ui";
+import { Card, Dl, Empty, Field, PageHeader, StatusBadge, Stepper } from "@/components/ui";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { addCompensation, closeOpsAction, raiseOpsAction, respondOpsAction, setTicketStatus } from "../actions";
 
@@ -70,7 +70,7 @@ export default async function TicketDetail({ params }: { params: Promise<{ id: s
                 <li key={r.id} className="rounded-lg bg-stone-50 p-3">
                   <div className="flex items-center justify-between">
                     <span className="text-lg text-amber-500">{"★".repeat(r.score)}<span className="text-stone-300">{"★".repeat(5 - r.score)}</span></span>
-                    <span className="text-xs text-stone-500">{RATING_SOURCE[r.source]} {r.reviewer ? `— ${r.reviewer}` : ""}</span>
+                    <span className="text-xs text-muted">{RATING_SOURCE[r.source]} {r.reviewer ? `— ${r.reviewer}` : ""}</span>
                   </div>
                   {r.comment && <p className="mt-1 text-sm">{r.comment}</p>}
                 </li>
@@ -85,11 +85,11 @@ export default async function TicketDetail({ params }: { params: Promise<{ id: s
               <thead><tr><th>النوع</th><th>القيمة</th><th>التاريخ</th></tr></thead>
               <tbody>
                 {t.compensations.map((c) => (
-                  <tr key={c.id}><td>{COMPENSATION_TYPE[c.type]}</td><td className="tabular">{money(c.value)}</td><td className="text-xs text-stone-500">{dateTime(c.createdAt)}</td></tr>
+                  <tr key={c.id}><td>{COMPENSATION_TYPE[c.type]}</td><td className="tabular">{money(c.value)}</td><td className="text-xs text-muted">{dateTime(c.createdAt)}</td></tr>
                 ))}
               </tbody>
             </table>
-          ) : <p className="mb-4 text-sm text-stone-500">لا توجد تعويضات.</p>}
+          ) : <p className="mb-4 text-sm text-muted">لا توجد تعويضات.</p>}
           {isOps && t.status !== "CLOSED" && (
             <ActionForm action={addCompensation} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
               <input type="hidden" name="ticketId" value={t.id} />
@@ -106,24 +106,14 @@ export default async function TicketDetail({ params }: { params: Promise<{ id: s
         <Card title="الإجراء التشغيلي" actions={a && <StatusBadge map={OPS_STATUS} value={a.status} />}>
           {a ? (
             <div className="space-y-4">
-              <ol className="flex flex-wrap items-center gap-1 text-xs">
-                {["العمليات", "الفرع", "العمليات (إغلاق)"].map((l, i) => {
-                  const idx = { SENT_TO_BRANCH: 1, BRANCH_RESPONDED: 2, CLOSED: 3 }[a.status];
-                  return (
-                    <li key={l} className="flex items-center gap-1">
-                      <span className={`rounded-full px-2 py-0.5 ${i < idx ? "bg-emerald-100 text-emerald-800" : i === idx ? "bg-amber-100 text-amber-800 ring-1 ring-amber-300" : "bg-stone-100 text-stone-500"}`}>{l}</span>
-                      {i < 2 && <span className="text-stone-300">←</span>}
-                    </li>
-                  );
-                })}
-              </ol>
+              <Stepper steps={["العمليات ترفع", "الفرع يرد", "العمليات تغلق"]} current={{ SENT_TO_BRANCH: 1, BRANCH_RESPONDED: 2, CLOSED: 2 }[a.status]} complete={a.status === "CLOSED"} />
               <div>
-                <div className="text-xs text-stone-500">المطلوب من الفرع — {a.raisedBy.name} ({dateTime(a.createdAt)})</div>
+                <div className="text-xs text-muted">المطلوب من الفرع — {a.raisedBy.name} ({dateTime(a.createdAt)})</div>
                 <p className="whitespace-pre-line text-sm">{a.request}</p>
               </div>
               {a.rootCause && (
                 <div className="rounded-lg bg-stone-50 p-3 text-sm">
-                  <div className="text-xs text-stone-500">رد الفرع — {a.respondedBy?.name} ({dateTime(a.respondedAt)})</div>
+                  <div className="text-xs text-muted">رد الفرع — {a.respondedBy?.name} ({dateTime(a.respondedAt)})</div>
                   <p><b>السبب:</b> {a.rootCause}</p>
                   <p><b>الإجراء المتخذ:</b> {a.actionTaken}</p>
                 </div>
@@ -150,7 +140,7 @@ export default async function TicketDetail({ params }: { params: Promise<{ id: s
               <SubmitButton>رفع إجراء تشغيلي للفرع</SubmitButton>
             </ActionForm>
           ) : (
-            <p className="text-sm text-stone-500">يُرفع الإجراء التشغيلي بعد إغلاق تذكرة فيها تعويض.</p>
+            <p className="text-sm text-muted">يُرفع الإجراء التشغيلي بعد إغلاق تذكرة فيها تعويض.</p>
           )}
         </Card>
       </div>

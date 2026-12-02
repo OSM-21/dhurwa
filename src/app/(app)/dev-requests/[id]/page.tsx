@@ -6,7 +6,7 @@ import { devScope } from "@/lib/rbac";
 import { DEV_STATUS } from "@/lib/labels";
 import { DEV_TRANSITIONS, availableActions } from "@/lib/workflows";
 import { dateTime } from "@/lib/format";
-import { Badge, Card, PageHeader, StatusBadge, Timeline } from "@/components/ui";
+import { Badge, Card, PageHeader, StatusBadge, Stepper, Timeline } from "@/components/ui";
 import { ActionButton } from "@/components/forms";
 import { transitionDevRequest } from "../actions";
 import { PlanChat } from "./plan-chat";
@@ -47,15 +47,9 @@ export default async function DevRequestDetail({ params }: { params: Promise<{ i
         title={`#${r.id} — ${r.title}`}
         subtitle={<span className="flex flex-wrap items-center gap-2"><StatusBadge map={DEV_STATUS} value={r.status} /> {r.department.name} — {r.createdBy.name}</span>}
       />
-      <ol className="mb-6 flex flex-wrap items-center gap-1 text-sm">
-        {STAGE_LABEL.map((l, i) => (
-          <li key={l} className="flex items-center gap-1">
-            <span className={`rounded-full px-3 py-1 ${r.status === "REJECTED" ? "bg-stone-100 text-stone-400" : i < idx || r.status === "READY" ? "bg-emerald-100 text-emerald-800" : i === idx ? "bg-amber-100 text-amber-800 ring-1 ring-amber-300" : "bg-stone-100 text-stone-500"}`}>{l}</span>
-            {i < STAGE_LABEL.length - 1 && <span className="text-stone-300">←</span>}
-          </li>
-        ))}
-        {r.status === "REJECTED" && <Badge tone="red">مرفوض: {r.rejectReason}</Badge>}
-      </ol>
+      <div className="card mb-6 px-5 py-4">
+        <Stepper steps={STAGE_LABEL} current={idx < 0 ? 0 : idx} complete={r.status === "READY"} rejected={r.status === "REJECTED"} rejectedLabel={`مرفوض: ${r.rejectReason ?? ""}`} />
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
         <div className="space-y-6">
@@ -82,7 +76,7 @@ export default async function DevRequestDetail({ params }: { params: Promise<{ i
                   <div className="flex flex-wrap gap-2">{plan.screens.map((sc) => <Badge key={sc} tone="violet">{sc}</Badge>)}</div>
                 </div>
               </div>
-            ) : <p className="text-sm text-stone-500">لا توجد خطة.</p>}
+            ) : <p className="text-sm text-muted">لا توجد خطة.</p>}
           </Card>
 
           <Card title="الفكرة الأصلية"><p className="whitespace-pre-line text-sm">{r.idea}</p></Card>

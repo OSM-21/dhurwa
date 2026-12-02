@@ -10,8 +10,8 @@ export function PlanForm({ year }: { year: number }) {
       <input type="hidden" name="year" value={year} />
       <div className="space-y-3">
         {rows.map((r, i) => (
-          <div key={r} className="rounded-lg border border-stone-200 p-3">
-            <div className="mb-2 flex items-center justify-between text-xs text-stone-500">
+          <div key={r} className="rounded-lg border border-line p-3">
+            <div className="mb-2 flex items-center justify-between text-xs text-muted">
               <span>بند {i + 1}</span>
               {rows.length > 1 && (
                 <button type="button" className="text-red-600" onClick={() => setRows(rows.filter((x) => x !== r))}>حذف</button>

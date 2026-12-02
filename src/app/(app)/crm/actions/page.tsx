@@ -5,7 +5,7 @@ import { pageGuard } from "@/lib/guard";
 import { opsActionScope } from "@/lib/rbac";
 import { OPS_STATUS } from "@/lib/labels";
 import { dateTime } from "@/lib/format";
-import { Card, Empty, PageHeader, StatusBadge } from "@/components/ui";
+import { Card, Empty, PageHeader, StatusBadge, YourTurn } from "@/components/ui";
 
 export const metadata = { title: "الإجراءات التشغيلية" };
 
@@ -27,18 +27,18 @@ export default async function OpsActionsPage() {
               <thead><tr><th>التذكرة</th><th>الفرع</th><th>المطلوب</th><th>الحالة</th><th>التاريخ</th></tr></thead>
               <tbody>
                 {rows.map((a) => (
-                  <tr key={a.id} className={waitingOnMe(a.status) ? "bg-amber-50/50" : ""}>
+                  <tr key={a.id} className={waitingOnMe(a.status) ? "bg-dawn-50/40" : ""}>
                     <td>
                       <Link href={`/crm/${a.ticketId}`} className="link">#{a.ticketId}</Link>
-                      <div className="text-xs text-stone-500" dir="ltr">{a.ticket.orderNumber}</div>
+                      <div className="text-xs text-muted" dir="ltr">{a.ticket.orderNumber}</div>
                     </td>
                     <td className="whitespace-nowrap">{a.branch.name}</td>
                     <td className="max-w-md">{a.request.split("\n")[0]}</td>
                     <td>
                       <StatusBadge map={OPS_STATUS} value={a.status} />
-                      {waitingOnMe(a.status) && <div className="mt-1 text-xs font-medium text-amber-700">بانتظارك ←</div>}
+                      {waitingOnMe(a.status) && <div className="mt-1.5"><YourTurn /></div>}
                     </td>
-                    <td className="whitespace-nowrap text-xs text-stone-500">{dateTime(a.createdAt)}</td>
+                    <td className="whitespace-nowrap text-xs text-muted">{dateTime(a.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>

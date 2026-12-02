@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { asc, desc, inArray } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { pageGuard } from "@/lib/guard";
 import { budgetScope } from "@/lib/rbac";
 import { EXCEPTION_STATUS } from "@/lib/labels";
 import { EXCEPTION_NEXT, isPendingException } from "@/lib/workflows";
 import { dateTime, money } from "@/lib/format";
-import { Card, Empty, PageHeader, StatusBadge } from "@/components/ui";
+import { Card, Empty, PageHeader, StatusBadge, Stepper, YourTurn } from "@/components/ui";
 import { ActionButton } from "@/components/forms";
 import { decideException } from "../actions";
 
@@ -47,11 +47,11 @@ export default async function ExceptionsPage() {
   const renderRow = (x: (typeof rows)[number], actionable: boolean) => {
     const stageIdx = x.status === "REJECTED" ? -1 : STAGES.indexOf(x.status as (typeof STAGES)[number]);
     return (
-      <div key={x.id} className="rounded-xl border border-stone-200 p-4">
+      <div key={x.id} className={`rounded-xl border p-4 ${actionable ? "border-dawn-400/60 bg-dawn-50/30" : "border-line"}`}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <div className="font-semibold">#{x.id} — {x.description}</div>
-            <div className="text-sm text-stone-500">
+            <div className="flex flex-wrap items-center gap-2 font-semibold">#{x.id} — {x.description} {actionable && <YourTurn />}</div>
+            <div className="text-sm text-muted">
               <Link href={`/budgets/${x.item.budgetId}`} className="link">{x.item.budget.department.name} {x.item.budget.year}</Link> / {x.item.name} — طلبه {x.requestedBy.name}
             </div>
           </div>
@@ -60,25 +60,19 @@ export default async function ExceptionsPage() {
             <StatusBadge map={EXCEPTION_STATUS} value={x.status} />
           </div>
         </div>
-        <p className="mt-2 rounded-md bg-stone-50 px-3 py-2 text-sm">السبب: {x.reason}</p>
-        {/* مؤشر المراحل */}
-        <ol className="mt-3 flex flex-wrap items-center gap-1 text-xs">
-          {STAGE_LABEL.map((l, i) => (
-            <li key={l} className="flex items-center gap-1">
-              <span className={`rounded-full px-2 py-0.5 ${x.status === "REJECTED" ? "bg-stone-100 text-stone-400" : i < stageIdx || x.status === "APPROVED" ? "bg-emerald-100 text-emerald-800" : i === stageIdx ? "bg-amber-100 text-amber-800 ring-1 ring-amber-300" : "bg-stone-100 text-stone-500"}`}>{l}</span>
-              {i < STAGE_LABEL.length - 1 && <span className="text-stone-300">←</span>}
-            </li>
-          ))}
-        </ol>
+        <p className="mt-3 rounded-lg bg-stone-50 px-3 py-2 text-[13.5px] leading-6">السبب: {x.reason}</p>
+        <div className="mt-4">
+          <Stepper steps={STAGE_LABEL} current={stageIdx} complete={x.status === "APPROVED"} rejected={x.status === "REJECTED"} />
+        </div>
         {x.events.length > 0 && (
-          <ul className="mt-3 space-y-1 text-xs text-stone-500">
+          <ul className="mt-3 space-y-1 text-xs text-muted">
             {x.events.map((e) => (
               <li key={e.id}>• {e.toStatus === "REJECTED" ? "رفض" : "اعتماد"}: {e.actor.name} ({dateTime(e.createdAt)}) ← {EXCEPTION_STATUS[e.toStatus][0]}{e.note ? ` — ${e.note}` : ""}</li>
             ))}
           </ul>
         )}
         {actionable && (
-          <div className="mt-3 flex flex-wrap gap-2 border-t border-stone-100 pt-3">
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
             <ActionButton action={decideException} fields={{ id: x.id, decision: "approve" }} label="اعتماد" />
             <ActionButton action={decideException} fields={{ id: x.id, decision: "reject" }} label="رفض" tone="danger" requiresNote notePlaceholder="سبب الرفض" />
           </div>
@@ -91,7 +85,7 @@ export default async function ExceptionsPage() {
     <>
       <PageHeader title="طلبات استثناء الميزانية" subtitle="الصرف فوق حد البند يمر بثلاث مراحل اعتماد: مدير القسم ← المالية ← الإدارة" />
       <div className="space-y-6">
-        <Card title={`بانتظار اعتمادك (${mine.length})`}>
+        <Card title={`بانتظار اعتمادك (${mine.length})`} description="أنت صاحب المرحلة الحالية في هذه الطلبات">
           <div className="space-y-3">{mine.length ? mine.map((x) => renderRow(x, true)) : <Empty>لا يوجد ما ينتظر اعتمادك</Empty>}</div>
         </Card>
         <Card title="كل الطلبات">

@@ -19,9 +19,9 @@ export default async function CrmDashboard() {
       <PageHeader title="لوحة المؤشرات" subtitle="تتحدث تلقائياً كل 15 ثانية" actions={<AutoRefresh seconds={15} />} />
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="عدد الشكاوى" value={num(d.tickets.total)} hint={`${num(d.tickets.thisMonth)} هذا الشهر`} />
-        <Stat label="مفتوحة الآن" value={num(d.tickets.open)} tone="amber" hint={`${num(d.pendingOps)} إجراء تشغيلي غير مغلق`} />
-        <Stat label="تعويضات هذا الشهر" value={money(d.compMonth)} tone="red" />
-        <Stat label="متوسط التقييم" value={`${d.avgRating.toFixed(2)} من 5`} tone="gray" hint={`عدد التقييمات: ${num(d.ratingsCount)}`} />
+        <Stat label="مفتوحة الآن" value={num(d.tickets.open)} tone="attention" hint={`${num(d.pendingOps)} إجراء تشغيلي غير مغلق`} />
+        <Stat label="تعويضات هذا الشهر" value={money(d.compMonth)} />
+        <Stat label="متوسط التقييم" value={`${d.avgRating.toFixed(2)} من 5`} hint={`عدد التقييمات: ${num(d.ratingsCount)}`} />
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="التعويضات حسب الفرع">

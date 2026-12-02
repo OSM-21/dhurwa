@@ -51,16 +51,16 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
                   {items.map((i) => (
                     <tr key={i.id}>
                       <td className="tabular whitespace-nowrap" dir="ltr">{i.sku}</td>
-                      <td className="font-medium">{i.name}</td>
-                      <td>{i.category}</td>
+                      <td className="min-w-[160px] font-medium">{i.name}</td>
+                      <td className="whitespace-nowrap">{i.category}</td>
                       <td className="whitespace-nowrap">{i.unit}</td>
                       <td className="tabular whitespace-nowrap">{money(i.price)}</td>
                       {isAdmin && (
                         <td>
-                          <div className="flex flex-wrap gap-1">
-                            {i.departments.map((d) => <Badge key={d.departmentId} tone="teal">{d.department.name}</Badge>)}
+                          <div className="flex min-w-[220px] flex-wrap items-center gap-1">
+                            {i.departments.map((d) => <Badge key={d.departmentId} tone="gray" dot={false}>{d.department.name}</Badge>)}
+                            <Link href={`/items?edit=${i.id}`} className="link ms-1 text-xs">تعديل</Link>
                           </div>
-                          <Link href={`/items?edit=${i.id}`} className="link text-xs">تعديل الصلاحيات</Link>
                         </td>
                       )}
                     </tr>
@@ -74,7 +74,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
         {isAdmin && (
           <div className="space-y-6">
             {editing && (
-              <Card title={`أقسام الصنف: ${editing.name}`} actions={<Link href="/items" className="text-sm text-stone-500">إغلاق</Link>}>
+              <Card title={`أقسام الصنف: ${editing.name}`} actions={<Link href="/items" className="text-sm text-muted">إغلاق</Link>}>
                 <ActionForm action={updateItemAccess} resetOnSuccess={false}>
                   <input type="hidden" name="itemId" value={editing.id} />
                   <DeptChecks departments={departments} checked={editing.departments.map((d) => d.departmentId)} />
@@ -82,7 +82,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
                 </ActionForm>
               </Card>
             )}
-            <Card title="صنف جديد">
+            <Card variant="side" title="صنف جديد">
               <ActionForm action={createItem}>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="الرمز"><input name="sku" required placeholder="IT-004" dir="ltr" className="input text-left" /></Field>
@@ -112,7 +112,7 @@ function DeptChecks({ departments, checked }: { departments: { id: number; name:
   return (
     <div className="grid grid-cols-2 gap-2">
       {departments.map((d) => (
-        <label key={d.id} className="flex items-center gap-2 rounded-md border border-stone-200 px-2 py-1.5 text-sm">
+        <label key={d.id} className="flex items-center gap-2 rounded-md border border-line px-2 py-1.5 text-sm">
           <input type="checkbox" name="departments" value={d.id} defaultChecked={checked.includes(d.id)} className="accent-brand-600" />
           {d.name}
         </label>

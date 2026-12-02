@@ -52,8 +52,8 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
       />
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         <Stat label={`المعتمد ${year}`} value={money(tot.approved)} />
-        <Stat label="المصروف" value={money(tot.used)} tone="amber" hint={tot.approved ? `${((tot.used / tot.approved) * 100).toFixed(1)}% من المعتمد` : undefined} />
-        <Stat label="المتبقي" value={money(tot.approved - tot.used)} tone="gray" />
+        <Stat label="المصروف" value={money(tot.used)} hint={tot.approved ? `${((tot.used / tot.approved) * 100).toFixed(1)}% من المعتمد` : undefined} />
+        <Stat label="المتبقي" value={money(tot.approved - tot.used)} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
@@ -68,14 +68,14 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
                   {rows.map((r) => (
                     <tr key={r.id}>
                       <td>
-                        <Link href={`/budgets/${r.id}`} className="font-medium link">{r.department.name}</Link>
-                        {r.overItems > 0 && <div className="text-xs text-amber-700">⚠ {r.overItems} بند قارب أو تجاوز الحد</div>}
+                        <Link href={`/budgets/${r.id}`} className="link whitespace-nowrap">{r.department.name}</Link>
+                        {r.overItems > 0 && <div className="mt-0.5 whitespace-nowrap text-xs text-dawn-800">{r.overItems === 1 ? "بند قارب حدّه" : `${r.overItems} بنود قاربت حدّها`}</div>}
                       </td>
                       <td className="tabular">{r.items.length}</td>
                       <td className="tabular whitespace-nowrap">{money(r.approved)}</td>
                       <td className="tabular whitespace-nowrap">{money(r.used)}</td>
                       <td className="tabular whitespace-nowrap font-medium">{money(r.approved - r.used)}</td>
-                      <td><Progress value={r.used} max={r.approved} /></td>
+                      <td className="min-w-[150px]"><Progress value={r.used} max={r.approved} /></td>
                       <td><StatusBadge map={BUDGET_STATUS} value={r.status} /></td>
                     </tr>
                   ))}
@@ -89,7 +89,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
 
         {isFin && (
           <div className="space-y-6">
-            <Card title="ميزانية جديدة">
+            <Card variant="side" title="ميزانية جديدة">
               <ActionForm action={createBudget}>
                 <Field label="القسم">
                   <select name="departmentId" required className="input" defaultValue="">
@@ -102,7 +102,7 @@ export default async function BudgetsPage({ searchParams }: { searchParams: Prom
               </ActionForm>
             </Card>
             {rows.some((r) => r.status === "OPEN") && (
-              <Card title={`إقفال سنة ${year}`}>
+              <Card variant="side" title={`إقفال سنة ${year}`}>
                 <p className="mb-3 text-sm text-stone-600">يقفل كل ميزانيات السنة المفتوحة ويمنع أي صرف جديد عليها.</p>
                 <ActionButton action={closeYear} fields={{ year }} label={`إقفال سنة ${year}`} tone="danger" confirm={`تأكيد إقفال كل ميزانيات ${year}؟`} />
               </Card>

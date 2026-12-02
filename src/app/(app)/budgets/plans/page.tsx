@@ -31,12 +31,12 @@ export default async function PlansPage() {
               {plans.map((p) => {
                 const total = p.items.reduce((a, i) => a + Number(i.amount), 0);
                 return (
-                  <div key={p.id} className="rounded-xl border border-stone-200 p-4">
+                  <div key={p.id} className="rounded-xl border border-line p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="font-semibold">{p.department.name} — {p.year}</div>
                       <StatusBadge map={PLAN_STATUS} value={p.status} />
                     </div>
-                    <div className="text-xs text-stone-500">قدّمه {p.submittedBy.name} — {date(p.createdAt)}</div>
+                    <div className="text-xs text-muted">قدّمه {p.submittedBy.name} — {date(p.createdAt)}</div>
                     <table className="tbl mt-3">
                       <thead><tr><th>البند</th><th>المبلغ</th><th>المبرر</th></tr></thead>
                       <tbody>

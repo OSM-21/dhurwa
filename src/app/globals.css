@@ -1,43 +1,86 @@
 @import "tailwindcss";
 @import "@fontsource/ibm-plex-sans-arabic/400.css";
 @import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
 @import "@fontsource/ibm-plex-sans-arabic/700.css";
+@import "@fontsource/noto-kufi-arabic/600.css";
+@import "@fontsource/noto-kufi-arabic/700.css";
 
+/* ===== نظام التصميم: «ذروة» =====
+   حبر الليل للهيكل، أخضر الذروة للعلامة والإجراء الأساسي،
+   كهرماني الفجر محجوز لـ«بانتظارك» فقط، وسطح حجري بارد. */
 @theme {
   --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --color-brand-50: #eefaf7;
-  --color-brand-100: #d5f2ea;
-  --color-brand-500: #14907a;
-  --color-brand-600: #0e7563;
-  --color-brand-700: #0c5d50;
-  --color-brand-900: #0a3a33;
-  --color-ink: #172126;
-  --color-sand: #f6f4ef;
+  --font-display: "Noto Kufi Arabic", "IBM Plex Sans Arabic", sans-serif;
+
+  --color-ink: #13232a;
+  --color-ink-2: #1c3139;
+  --color-ink-3: #2a434c;
+  --color-stone: #f2f3ef;
+  --color-line: #e1e4dd;
+  --color-muted: #66737a;
+
+  --color-brand-50: #ecf6f2;
+  --color-brand-100: #d3ebe2;
+  --color-brand-200: #a9d6c6;
+  --color-brand-500: #168a71;
+  --color-brand-600: #0e6b59;
+  --color-brand-700: #0b5547;
+  --color-brand-900: #083a31;
+
+  --color-dawn-50: #fdf5e6;
+  --color-dawn-100: #fae7c2;
+  --color-dawn-400: #e3a23b;
+  --color-dawn-600: #b2741a;
+  --color-dawn-800: #7a4d0c;
+
+  --radius-panel: 14px;
 }
 
-html, body { background: var(--color-sand); color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html, body { background: var(--color-stone); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-size: 14.5px; }
+.font-display { font-family: var(--font-display); letter-spacing: 0; }
 
-/* أرقام بعرض ثابت في الجداول */
 .tabular { font-variant-numeric: tabular-nums; }
 
-/* عناصر النماذج الموحدة */
+/* تركيز واضح للوحة المفاتيح */
+:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ===== النماذج ===== */
 .input {
-  @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none transition
-         focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:bg-stone-100;
+  @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none transition
+         placeholder:text-stone-400 hover:border-stone-300
+         focus:border-brand-500 focus:ring-4 focus:ring-brand-100 disabled:bg-stone-100;
 }
-.label { @apply mb-1 block text-sm font-medium text-stone-700; }
+select.input { @apply pe-8; }
+.label { @apply mb-1.5 block text-[13px] font-medium text-ink-3; }
+
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition
-         disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition
+         disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap active:translate-y-px;
 }
-.btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
-.btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-.btn-ghost { @apply btn border border-stone-300 bg-white text-stone-700 hover:bg-stone-50; }
-.card { @apply min-w-0 rounded-xl border border-stone-200 bg-white shadow-sm; }
-.table-wrap { @apply overflow-x-auto; }
+.btn-primary { @apply btn bg-brand-600 text-white shadow-[0_1px_0_rgb(0_0_0/0.15),inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-brand-700; }
+.btn-danger { @apply btn bg-white text-red-700 ring-1 ring-inset ring-red-200 hover:bg-red-50; }
+.btn-ghost { @apply btn bg-white text-ink-3 ring-1 ring-inset ring-line hover:bg-stone-50 hover:ring-stone-300; }
+
+/* ===== الأسطح =====
+   panel: محتوى أساسي (أبيض بحد). side: لوحة نماذج جانبية (مظللة بلا ظل) */
+.card { @apply min-w-0 rounded-[var(--radius-panel)] border border-line bg-white; }
+.side { @apply min-w-0 rounded-[var(--radius-panel)] bg-white/60 ring-1 ring-inset ring-line; }
+
+/* ===== الجداول ===== */
+.table-wrap { @apply -mx-4 overflow-x-auto sm:mx-0; }
 .tbl { @apply w-full text-sm; }
-.tbl th { @apply border-b border-stone-200 bg-stone-50 px-3 py-2 text-start font-medium text-stone-600 whitespace-nowrap; }
-.tbl td { @apply border-b border-stone-100 px-3 py-2.5 align-top; }
-.tbl tr:hover td { @apply bg-stone-50/60; }
-.link { @apply text-brand-600 hover:underline; }
+.tbl th { @apply border-b border-line px-3 pb-2.5 pt-1 text-start text-[12.5px] font-medium text-muted whitespace-nowrap; }
+.tbl td { @apply border-b border-stone-100 px-3 py-3 align-middle; }
+.tbl tbody tr { @apply transition-colors; }
+.tbl tbody tr:hover td { @apply bg-brand-50/40; }
+.tbl tbody tr:last-child td { @apply border-b-0; }
+.link { @apply font-medium text-brand-700 underline-offset-4 hover:underline; }
+
+/* شريط تمرير هادئ */
+.scroll-quiet { scrollbar-width: thin; scrollbar-color: var(--color-ink-3) transparent; }

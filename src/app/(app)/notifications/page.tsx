@@ -31,10 +31,10 @@ export default async function NotificationsPage() {
       />
       <Card>
         {rows.length ? (
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-line">
             {rows.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <Link href={x.link ?? "#"} className={`text-sm hover:text-brand-700 ${x.read ? "text-stone-500" : "font-medium"}`}>
+                <Link href={x.link ?? "#"} className={`text-sm hover:text-brand-700 ${x.read ? "text-muted" : "font-medium"}`}>
                   {!x.read && <span className="me-2 inline-block h-2 w-2 rounded-full bg-brand-500" />}
                   {x.title}
                 </Link>

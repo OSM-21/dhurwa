@@ -75,13 +75,13 @@ export default async function CustodyPage({ searchParams }: { searchParams: SP }
                       <td><Link className="link tabular" href={`/custody/${c.id}`}>{c.id}</Link></td>
                       <td>
                         <Link href={`/custody/${c.id}`} className="font-medium hover:text-brand-700">{c.employee.name}</Link>
-                        <div className="max-w-56 truncate text-xs text-stone-500">{c.description}</div>
+                        <div className="max-w-56 truncate text-xs text-muted">{c.description}</div>
                       </td>
                       <td>{c.type}</td>
                       <td className="whitespace-nowrap">{c.department.name}</td>
                       <td className="tabular whitespace-nowrap">{money(c.value)}</td>
                       <td><StatusBadge map={CUSTODY_STATUS} value={c.status} /></td>
-                      <td className="whitespace-nowrap text-stone-500">{date(c.createdAt)}</td>
+                      <td className="whitespace-nowrap text-muted">{date(c.createdAt)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -93,7 +93,7 @@ export default async function CustodyPage({ searchParams }: { searchParams: SP }
         </Card>
 
         {canCreate && (
-          <Card title="طلب عهدة جديد" className="h-fit">
+          <Card variant="side" title="طلب عهدة جديد" description="يصل للموارد البشرية للاعتماد ثم التسليم" className="h-fit">
             <ActionForm action={createCustody}>
               <Field label="الموظف">
                 <select name="employeeId" required className="input" defaultValue="">

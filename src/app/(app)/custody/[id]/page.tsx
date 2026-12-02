@@ -1,3 +1,4 @@
+import { Printer } from "lucide-react";
 import { and, asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db, schema as s } from "@/db";
@@ -6,9 +7,10 @@ import { custodyScope, hasRole } from "@/lib/rbac";
 import { CUSTODY_STATUS } from "@/lib/labels";
 import { CUSTODY_TRANSITIONS, availableActions } from "@/lib/workflows";
 import { dateTime, money } from "@/lib/format";
-import { Card, Dl, PageHeader, StatusBadge, Timeline } from "@/components/ui";
+import { Card, Dl, PageHeader, StatusBadge, Stepper, Timeline } from "@/components/ui";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { transitionCustody, uploadCustodyAttachment } from "../actions";
+import { FilePicker } from "@/components/file-picker";
 
 export default async function CustodyDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await pageGuard("custody");
@@ -40,11 +42,20 @@ export default async function CustodyDetail({ params }: { params: Promise<{ id: 
         actions={
           canPrint && (
             <a href={`/api/documents/pdf?template=custody-receipt&custodyId=${c.id}`} target="_blank" className="btn-ghost">
-              🖨 نموذج استلام (PDF)
+              <Printer className="h-4 w-4" /> نموذج الاستلام PDF
             </a>
           )
         }
       />
+      <div className="card mb-6 px-5 py-4">
+        <Stepper
+          steps={["جديد", "معتمد من HR", "مُسلّم (مُفعّل)", "مُرجَع", "مغلق"]}
+          current={c.status === "REJECTED" ? 0 : ["NEW", "HR_APPROVED", "DELIVERED", "RETURNED", "CLOSED"].indexOf(c.status) + 1}
+          complete={c.status === "CLOSED"}
+          rejected={c.status === "REJECTED"}
+          rejectedLabel="مرفوض من الموارد البشرية"
+        />
+      </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <Card title="بيانات العهدة">
@@ -62,7 +73,7 @@ export default async function CustodyDetail({ params }: { params: Promise<{ id: 
           </Card>
 
           {actions.length > 0 && (
-            <Card title="الإجراءات المتاحة لك">
+            <Card title="الإجراءات المتاحة لك" description="كل إجراء يُسجَّل في سجل الحركات ويصل إشعاره لمقدم الطلب" className="ring-2 ring-dawn-100 border-dawn-400/60">
               <div className="flex flex-wrap gap-2">
                 {actions.map((a) => {
                   const t = CUSTODY_TRANSITIONS[a];
@@ -88,15 +99,15 @@ export default async function CustodyDetail({ params }: { params: Promise<{ id: 
                 <a className="link" href={`/api/files/custody/${c.id}`} target="_blank">فتح ملف الاستلام (PDF)</a>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/api/files/custody/${c.id}`} alt="صورة الاستلام" className="max-h-80 rounded-lg border border-stone-200" />
+                <img src={`/api/files/custody/${c.id}`} alt="صورة الاستلام" className="max-h-80 rounded-lg border border-line" />
               )
             ) : (
-              <p className="text-sm text-stone-500">لا يوجد مرفق بعد.</p>
+              <p className="text-sm text-muted">لا يوجد مرفق بعد.</p>
             )}
             {canUpload && (
               <ActionForm action={uploadCustodyAttachment} className="mt-4 flex flex-wrap items-center gap-2">
                 <input type="hidden" name="id" value={c.id} />
-                <input type="file" name="file" accept="image/*,application/pdf" required className="text-sm file:me-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-brand-700" />
+                <FilePicker name="file" accept="image/*,application/pdf" />
                 <SubmitButton className="btn-ghost">رفع</SubmitButton>
               </ActionForm>
             )}

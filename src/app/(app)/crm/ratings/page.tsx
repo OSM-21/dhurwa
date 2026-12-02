@@ -45,7 +45,7 @@ export default async function RatingsPage() {
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <Card>
           {rows.length ? (
-            <ul className="divide-y divide-stone-100">
+            <ul className="divide-y divide-line">
               {rows.map((r) => (
                 <li key={r.id} className="py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -53,10 +53,10 @@ export default async function RatingsPage() {
                       <span className="text-amber-500">{"★".repeat(r.score)}<span className="text-stone-300">{"★".repeat(5 - r.score)}</span></span>
                       <Badge tone={r.source === "GOOGLE_MAPS" ? "blue" : "gray"}>{RATING_SOURCE[r.source]}</Badge>
                       <span className="text-sm text-stone-600">{r.branch.name}</span>
-                      {r.reviewer && <span className="text-sm text-stone-500">— {r.reviewer}</span>}
+                      {r.reviewer && <span className="text-sm text-muted">— {r.reviewer}</span>}
                     </div>
                     <div className="flex items-center gap-2 text-xs">
-                      {r.orderNumber && <span dir="ltr" className="tabular text-stone-500">{r.orderNumber}</span>}
+                      {r.orderNumber && <span dir="ltr" className="tabular text-muted">{r.orderNumber}</span>}
                       {r.ticket ? <Link href={`/crm/${r.ticket.id}`}><Badge tone="green">مرتبط بالتذكرة #{r.ticket.id}</Badge></Link> : <Badge>غير مرتبط</Badge>}
                       <span className="text-stone-400">{date(r.createdAt)}</span>
                     </div>
@@ -82,7 +82,7 @@ export default async function RatingsPage() {
           ) : <Empty>لا توجد تقييمات</Empty>}
         </Card>
         {isOps && (
-          <Card title="إضافة تقييم" className="h-fit">
+          <Card variant="side" title="إضافة تقييم" className="h-fit">
             <ActionForm action={addRating}>
               <Field label="المصدر">
                 <select name="source" className="input" defaultValue="APP">

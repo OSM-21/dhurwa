@@ -63,8 +63,8 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
                       <td className="font-medium">{i.name}</td>
                       <td className="tabular whitespace-nowrap">{money(i.approvedAmount)}</td>
                       <td className="tabular whitespace-nowrap">{money(sp)}</td>
-                      <td className={`tabular whitespace-nowrap font-semibold ${rem < 0 ? "text-red-600" : rem < i.approvedAmount * 0.1 ? "text-amber-700" : ""}`}>{money(rem)}</td>
-                      <td><Progress value={sp} max={i.approvedAmount} /></td>
+                      <td className={`tabular whitespace-nowrap font-semibold ${rem < 0 ? "text-red-600" : rem < i.approvedAmount * 0.1 ? "text-dawn-800" : ""}`}>{money(rem)}</td>
+                      <td className="min-w-[160px]"><Progress value={sp} max={i.approvedAmount} /></td>
                     </tr>
                   );
                 })}
@@ -73,7 +73,7 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
                   <td className="tabular">{money(totals.ap)}</td>
                   <td className="tabular">{money(totals.sp)}</td>
                   <td className="tabular">{money(totals.ap - totals.sp)}</td>
-                  <td><Progress value={totals.sp} max={totals.ap} /></td>
+                  <td className="min-w-[160px]"><Progress value={totals.sp} max={totals.ap} /></td>
                 </tr>
               </tbody>
             </table>
@@ -85,7 +85,7 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
 
       <div className="mb-6 grid gap-6 lg:grid-cols-3">
         {canSpend && b.items.length > 0 && (
-          <Card title="تسجيل مصروف">
+          <Card variant="side" title="تسجيل مصروف">
             <ActionForm action={createExpense}>
               <Field label="البند"><select name="itemId" required className="input">{itemOptions}</select></Field>
               <Field label="المبلغ"><input name="amount" type="number" step="0.01" min="0.01" required className="input" /></Field>
@@ -95,8 +95,8 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
           </Card>
         )}
         {canSpend && b.items.length > 0 && (
-          <Card title="طلب استثناء (تجاوز البند)">
-            <p className="mb-3 text-xs text-stone-500">يمر بالاعتماد: مدير القسم ← المالية ← الإدارة، ويُسجّل المصروف تلقائياً بعد الاعتماد النهائي.</p>
+          <Card variant="side" title="طلب استثناء (تجاوز البند)">
+            <p className="mb-3 text-xs text-muted">يمر بالاعتماد: مدير القسم ← المالية ← الإدارة، ويُسجّل المصروف تلقائياً بعد الاعتماد النهائي.</p>
             <ActionForm action={requestException}>
               <Field label="البند"><select name="itemId" required className="input">{itemOptions}</select></Field>
               <Field label="المبلغ"><input name="amount" type="number" step="0.01" min="0.01" required className="input" /></Field>
@@ -107,7 +107,7 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
           </Card>
         )}
         {isFin && open && (
-          <Card title="إضافة بند">
+          <Card variant="side" title="إضافة بند">
             <ActionForm action={addBudgetItem}>
               <input type="hidden" name="budgetId" value={b.id} />
               <Field label="اسم البند"><input name="name" required className="input" /></Field>
@@ -127,7 +127,7 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
                 <tbody>
                   {expenses.map((e) => (
                     <tr key={e.id}>
-                      <td className="whitespace-nowrap text-stone-500">{date(e.spentAt)}</td>
+                      <td className="whitespace-nowrap text-muted">{date(e.spentAt)}</td>
                       <td className="whitespace-nowrap">{e.item.name}</td>
                       <td>{e.description}{e.exceptionId && <span className="ms-1 text-xs text-violet-700">(استثناء)</span>}<div className="text-xs text-stone-400">{e.createdBy.name}</div></td>
                       <td className="tabular whitespace-nowrap">{money(e.amount)}</td>
@@ -140,12 +140,12 @@ export default async function BudgetDetail({ params }: { params: Promise<{ id: s
         </Card>
         <Card title="طلبات الاستثناء" actions={<Link href="/budgets/exceptions" className="link text-sm">كل الطلبات</Link>}>
           {exceptions.length ? (
-            <ul className="divide-y divide-stone-100">
+            <ul className="divide-y divide-line">
               {exceptions.map((x) => (
                 <li key={x.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
                   <div>
                     <div className="font-medium">{x.description}</div>
-                    <div className="text-xs text-stone-500">{x.item.name} — {money(x.amount)}</div>
+                    <div className="text-xs text-muted">{x.item.name} — {money(x.amount)}</div>
                   </div>
                   <StatusBadge map={EXCEPTION_STATUS} value={x.status} />
                 </li>
