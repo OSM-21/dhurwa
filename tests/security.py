@@ -6,7 +6,7 @@ def go(pg, url):
     r=pg.goto(BASE+url); pg.wait_for_load_state("networkidle"); pg.wait_for_timeout(700); return r
 def rec(name, ok, detail=""): res.append((ok,name,detail)); print(("🛡️ محمي  " if ok else "🚨 ثغرة  ")+name+("  ← "+detail if detail else ""))
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    b=p.chromium.launch(channel="chrome")
     def login(e):
         pg=b.new_context(viewport={"width":1366,"height":800}).new_page(); pg.set_default_timeout(30000)
         go(pg, "/login"); pg.fill("input[name=email]",e); pg.fill("input[name=password]","Dhurwa@2026"); pg.click("button[type=submit]"); pg.wait_for_url(BASE+"/"); return pg

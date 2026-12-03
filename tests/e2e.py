@@ -7,7 +7,7 @@ def check(name, cond):
     (ok if cond else bad).append(name); print(("✅ " if cond else "❌ ")+name)
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    b = p.chromium.launch(channel="chrome")
     def login(email):
         ctx = b.new_context(viewport={"width":1400,"height":900}); pg = ctx.new_page(); pg.set_default_timeout(60000)
         pg.goto(BASE+"/login"); pg.fill("input[name=email]", email); pg.fill("input[name=password]", "Dhurwa@2026")
