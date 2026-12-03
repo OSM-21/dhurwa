@@ -84,5 +84,14 @@ with sync_playwright() as p:
     dialogs=[]; op.on("dialog", lambda d: (dialogs.append(1), d.dismiss()))
     op.click("button:has-text('إنشاء التذكرة')"); op.wait_for_timeout(2500); go(op, "/crm?q=ORD-99999"); op.wait_for_timeout(1500)
     rec("حقن HTML/JS في بيانات التذكرة", not dialogs, "لم يُنفّذ أي سكربت" if not dialogs else "نُفّذ!")
+
+    # 13) المالية ترفض استثناءً بدون سبب بتغيير قيمة القرار إلى قيمة غير معروفة
+    go(fi, "/budgets/exceptions"); xf="main form:has(input[name=decision][value=approve])"
+    if fi.locator(xf).count():
+        h=fi.locator(xf).first.element_handle(); exid=h.eval_on_selector("[name=id]","e=>e.value")
+        h.eval_on_selector("[name=decision]","e=>e.value='xyz'"); h.query_selector("button").click(); t=result(fi)
+        go(fi, "/budgets/exceptions"); still=fi.locator(f"{xf}:has(input[name=id][value='{exid}'])").count()>0
+        rec("رفض استثناء بدون سبب (قرار مزوّر)", still, f"{t} — الطلب #{exid} {'ما زال بانتظار الاعتماد' if still else 'تغيّرت حالته!'}")
+    else: rec("رفض استثناء بدون سبب (قرار مزوّر)", False, "لم يُعثر على استثناء بانتظار المالية")
     b.close()
 print(f"\n{sum(1 for r in res if r[0])}/{len(res)} محمي")

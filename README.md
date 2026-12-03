@@ -47,7 +47,7 @@ npm run dev                 # http://localhost:3000
 | `npm run db:generate` | يولّد migration بعد تعديل `schema.ts` |
 | `npm test` | اختبارات الوحدة للمنطق (آلات الحالات، القوالب، المطابقة، المحاكاة) |
 | `npm run test:e2e` | اختبار شامل بالمتصفح: 27 سيناريو عبر كل الأدوار (يحتاج Python + Playwright والسيرفر شغّال) |
-| `npm run test:security` | 18 محاولة تجاوز صلاحيات بالتلاعب بالنماذج (شغّل `db:seed` قبله) |
+| `npm run test:security` | 19 محاولة تجاوز صلاحيات بالتلاعب بالنماذج (شغّل `db:seed` قبله) |
 | `npm run build && npm start` | نسخة الإنتاج |
 
 ---

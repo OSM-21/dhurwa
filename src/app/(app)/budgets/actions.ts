@@ -13,6 +13,7 @@ import { EXCEPTION_STATUS } from "@/lib/labels";
 import { notifyRoles, notifyUsers } from "@/lib/notify";
 
 const amount = moneyAmount();
+const Decision = z.enum(["approve", "reject"], { message: "قرار غير صالح" });
 
 /** هل يحق للمستخدم العمل على ميزانية هذا القسم؟ */
 async function assertBudgetAccess(user: SessionUser, budgetId: number) {
@@ -85,6 +86,9 @@ export const requestException = action(async (fd) => {
   if (item.budget.status === "CLOSED") throw new AppError("الميزانية مقفلة");
 
   await db.transaction(async (tx) => {
+    // نفس القفل المستخدم في الإقفال: يمنع رفع استثناء على ميزانية تُقفل في نفس اللحظة
+    const [b] = await tx.select().from(s.budgets).where(eq(s.budgets.id, item.budgetId)).for("update");
+    if (b.status === "CLOSED") throw new AppError("الميزانية مقفلة");
     const [ex] = await tx.insert(s.budgetExceptions).values({ ...d, requestedById: user.id }).returning();
     // إن كان مقدم الطلب هو مدير القسم نفسه، تُعتمد مرحلته تلقائياً ويُسجَّل ذلك
     if (user.role === "DEPT_MANAGER") {
@@ -103,7 +107,8 @@ export const requestException = action(async (fd) => {
 export const decideException = action(async (fd) => {
   const user = await requireUser();
   const id = Number(fd.get("id"));
-  const decision = String(fd.get("decision")); // approve | reject
+  // القيمة مقيّدة: أي قيمة غير approve/reject تُرفض (كانت تُعامل كرفض بدون سبب)
+  const decision = Decision.parse(fd.get("decision"));
   const note = String(fd.get("note") ?? "").trim() || null;
   if (decision === "reject" && !note) throw new AppError("سبب الرفض مطلوب");
 
@@ -140,14 +145,19 @@ export const closeBudget = action(async (fd) => {
   const user = await requireUser();
   assertRole(user, "FINANCE", "ADMIN");
   const id = Number(fd.get("id"));
-  const pending = await db
-    .select({ id: s.budgetExceptions.id })
-    .from(s.budgetExceptions)
-    .innerJoin(s.budgetItems, eq(s.budgetItems.id, s.budgetExceptions.itemId))
-    .where(and(eq(s.budgetItems.budgetId, id), inArray(s.budgetExceptions.status, ["PENDING_MANAGER", "PENDING_FINANCE", "PENDING_ADMIN"])));
-  if (pending.length)
-    throw new AppError("لا يمكن الإقفال: توجد طلبات استثناء معلقة على هذه الميزانية");
-  await db.update(s.budgets).set({ status: "CLOSED", closedAt: new Date() }).where(eq(s.budgets.id, id));
+  await db.transaction(async (tx) => {
+    // قفل صف الميزانية: طلب استثناء جديد على نفس الميزانية ينتظر حتى ينتهي الإقفال (ثم يرى أنها مقفلة)
+    const [b] = await tx.select().from(s.budgets).where(eq(s.budgets.id, id)).for("update");
+    if (!b) throw new AppError("الميزانية غير موجودة");
+    if (b.status === "CLOSED") throw new AppError("الميزانية مقفلة مسبقاً");
+    const pending = await tx
+      .select({ id: s.budgetExceptions.id })
+      .from(s.budgetExceptions)
+      .innerJoin(s.budgetItems, eq(s.budgetItems.id, s.budgetExceptions.itemId))
+      .where(and(eq(s.budgetItems.budgetId, id), inArray(s.budgetExceptions.status, ["PENDING_MANAGER", "PENDING_FINANCE", "PENDING_ADMIN"])));
+    if (pending.length) throw new AppError("لا يمكن الإقفال: توجد طلبات استثناء معلقة على هذه الميزانية");
+    await tx.update(s.budgets).set({ status: "CLOSED", closedAt: new Date() }).where(eq(s.budgets.id, id));
+  });
   revalidatePath("/budgets", "layout");
   return "تم إقفال السنة — لا يمكن الصرف منها بعد الآن";
 });
@@ -208,7 +218,7 @@ export const decideBudgetPlan = action(async (fd) => {
   const user = await requireUser();
   assertRole(user, "FINANCE", "ADMIN");
   const id = Number(fd.get("id"));
-  const decision = String(fd.get("decision"));
+  const decision = Decision.parse(fd.get("decision"));
   const plan = await db.query.budgetPlans.findFirst({ where: eq(s.budgetPlans.id, id) });
   if (!plan || plan.status !== "SUBMITTED") throw new AppError("الطلب غير متاح");
   await db.transaction(async (tx) => {

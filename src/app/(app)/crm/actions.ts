@@ -115,7 +115,8 @@ export const linkRating = action(async (fd) => {
   const ticketId = Number(fd.get("ticketId"));
   const t = await db.query.tickets.findFirst({ where: eq(s.tickets.id, ticketId) });
   if (!t) throw new AppError("التذكرة غير موجودة");
-  await db.update(s.ratings).set({ ticketId }).where(eq(s.ratings.id, ratingId));
+  const [r] = await db.update(s.ratings).set({ ticketId }).where(eq(s.ratings.id, ratingId)).returning();
+  if (!r) throw new AppError("التقييم غير موجود");
   revalidateCrm();
   return `تم ربط التقييم بالتذكرة #${ticketId}`;
 });
@@ -170,7 +171,7 @@ export const closeOpsAction = action(async (fd) => {
   const user = await requireUser();
   assertRole(user, "OPERATIONS", "ADMIN");
   const id = Number(fd.get("id"));
-  const decision = String(fd.get("decision")); // close | return
+  const decision = z.enum(["close", "return"], { message: "قرار غير صالح" }).parse(fd.get("decision"));
   const note = String(fd.get("note") ?? "").trim();
   await db.transaction(async (tx) => {
     const [a] = await tx.select().from(s.operationalActions).where(eq(s.operationalActions.id, id)).for("update");
