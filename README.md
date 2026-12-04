@@ -1,3 +1,5 @@
+<div dir="rtl">
+
 # ذروة — المنصة الموحدة
 
 نسخة مصغّرة من منصة داخلية تجمع أنظمة شركة ذروة الصعود في مكان واحد:
@@ -26,6 +28,8 @@
 
 **المتطلبات:** Node.js 22+، وPostgreSQL 16 (أو Docker)، وGoogle Chrome لتوليد PDF (اختياري: بدونه تفتح صفحة طباعة).
 
+<div dir="ltr">
+
 ```bash
 # 1) قاعدة البيانات (أو استخدم PostgreSQL مثبت عندك)
 docker compose up -d
@@ -40,6 +44,8 @@ npm run db:setup            # = db:migrate + db:seed
 # 4) التشغيل
 npm run dev                 # http://localhost:3000
 ```
+
+</div>
 
 | أمر | الوظيفة |
 |---|---|
@@ -125,6 +131,8 @@ npm run dev                 # http://localhost:3000
 
 ## بنية المشروع
 
+<div dir="ltr">
+
 ```
 src/
 ├── db/
@@ -146,7 +154,11 @@ src/
 └── components/          ← مكونات الواجهة
 ```
 
+</div>
+
 ## قاعدة البيانات (ملخص العلاقات)
+
+<div dir="ltr">
 
 ```
 departments ─┬─< users >─┬─ branches
@@ -163,6 +175,8 @@ customers ─< tickets ─┬─< compensations
 document_templates, notifications
 ```
 
+</div>
+
 ## أدوات الذكاء الاصطناعي المستخدمة
 التفاصيل الكاملة في [`AI_LOG.md`](./AI_LOG.md)، والخطة في [`PLAN.md`](./PLAN.md).
 
@@ -176,3 +190,5 @@ document_templates, notifications
 - كلمات المرور مشفرة بـ bcrypt، والجلسة كوكي httpOnly موقّع
 - كل Server Action يفحص الدور، وكل استعلام قراءة يطبّق نطاق القسم أو الفرع
 - كل مدخل يُتحقق منه بـ zod، والقوالب تهرّب HTML لمنع الحقن
+
+</div>
