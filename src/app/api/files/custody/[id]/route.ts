@@ -5,6 +5,7 @@ import path from "node:path";
 import { db, schema as s } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { canAccess, custodyScope } from "@/lib/rbac";
+import { UPLOAD_ROOT } from "@/lib/uploads";
 
 const TYPES: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", pdf: "application/pdf" };
 
@@ -14,7 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const id = Number((await params).id);
   const c = await db.query.custodies.findFirst({ where: and(eq(s.custodies.id, id), custodyScope(user)) });
   if (!c?.attachmentPath) return new Response("غير موجود", { status: 404 });
-  const file = path.join(process.cwd(), "uploads", "custody", path.basename(c.attachmentPath));
+  const file = path.join(UPLOAD_ROOT, "custody", path.basename(c.attachmentPath));
   const buf = await readFile(file).catch(() => null);
   if (!buf) return new Response("غير موجود", { status: 404 });
   const ext = c.attachmentPath.split(".").pop() ?? "";

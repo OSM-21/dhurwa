@@ -12,6 +12,7 @@ import { AppError, assertModule, assertRole, custodyScope, ForbiddenError } from
 import { CUSTODY_TRANSITIONS, checkTransition, type CustodyAction } from "@/lib/workflows";
 import { CUSTODY_STATUS } from "@/lib/labels";
 import { notifyRoles, notifyUsers } from "@/lib/notify";
+import { UPLOAD_ROOT } from "@/lib/uploads";
 
 const CreateSchema = z.object({
   employeeId: z.coerce.number().int().positive("اختر الموظف"),
@@ -91,7 +92,7 @@ export const uploadCustodyAttachment = action(async (fd) => {
   const c = await db.query.custodies.findFirst({ where: eq(s.custodies.id, id) });
   if (!c) throw new AppError("العهدة غير موجودة");
 
-  const dir = path.join(process.cwd(), "uploads", "custody");
+  const dir = path.join(UPLOAD_ROOT, "custody");
   await mkdir(dir, { recursive: true });
   const name = `${id}-${Date.now()}.${ext}`;
   await writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
